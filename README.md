@@ -8,7 +8,7 @@
 
 
 ![NPM Version](https://img.shields.io/npm/v/peisar?logo=npm&logoColor=%23CB3837) ![Crates.io Version](https://img.shields.io/crates/v/peisar?logo=rust) [![Documentation][docs_img]][docs] [![CodeQL](https://github.com/phothinmg/peisar/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/phothinmg/peisar/actions/workflows/github-code-scanning/codeql) 
-[![Continuous Releases](https://github.com/phothinmg/peisar/actions/workflows/pkg.yml/badge.svg)](https://github.com/phothinmg/peisar/actions/workflows/pkg.yml) [![Markdown Spec Tests](https://github.com/phothinmg/peisar/actions/workflows/spec.yml/badge.svg)](https://github.com/phothinmg/peisar/actions/workflows/spec.yml) ![NPM Downloads](https://img.shields.io/npm/dm/peisar?style=flat-square) [![pkg.pr.new](https://pkg.pr.new/badge/phothinmg/peisa)](https://pkg.pr.new/~/phothinmg/peisa)
+[![Continuous Releases](https://github.com/phothinmg/peisar/actions/workflows/pkg.yml/badge.svg)](https://github.com/phothinmg/peisar/actions/workflows/pkg.yml) [![Markdown Spec Tests](https://github.com/phothinmg/peisar/actions/workflows/spec.yml/badge.svg)](https://github.com/phothinmg/peisar/actions/workflows/spec.yml)  [![pkg.pr.new](https://pkg.pr.new/badge/phothinmg/peisa)](https://pkg.pr.new/~/phothinmg/peisa)
 
 <!-- ![NPM Downloads](https://img.shields.io/npm/dm/peisar?logo=npm&logoColor=%23CB3837) -->
 
@@ -41,7 +41,7 @@ npm i peisar
 
 ```toml
 [dependencies]
-peisar = "2.1.13"
+peisar = "2.2.0"
 ```
 
 ## Quick start

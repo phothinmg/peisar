@@ -18,7 +18,7 @@ To add Peisar to a Rust project, include it in your `Cargo.toml`. No special fea
 
 ```toml
 [dependencies]
-peisar = "2.1.13"
+peisar = "2.2.0"
 ```
 
 The `npm` Cargo feature is reserved strictly for building the N-API native Node.js bindings and should not be enabled in pure Rust projects.

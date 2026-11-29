@@ -22,6 +22,7 @@
     "libuv",
     "Maung",
     "mdbook",
+    "multibyte",
     "NAPI",
     "noframes",
     "noyalib",

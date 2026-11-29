@@ -32,6 +32,6 @@
 
 # Release notes
 
-- [2.1.0](docs/release-notes/2.1.0.md)
+- [2.2.0](docs/release-notes/2.2.0.md)
 - [2.0.1](docs/release-notes/2.0.1.md)
 - [2.0.0](docs/release-notes/2.0.0.md)

@@ -7,16 +7,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [2.1.0] - Unreleased
-
-### Fixed
-
-- Table parsing preserves escaped pipe characters inside cells and rejects
-  header/delimiter rows with different column counts.
-- Inline source spans now report correct byte offsets after multibyte UTF-8
-  characters.
-- Backslash-escaped ASCII punctuation renders as literal text.
-
 ## [3.0.0] - Unreleased
 
 ### Notes
@@ -25,6 +15,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   released.
 - The planned LTS policy is for major releases to receive at least two years
   of support, starting with 3.0.0.
+
+## [2.2.0] - 2026-11-29
+
+### Fixed
+
+- Plugin traversal now recurses into block children when no block visitor is
+  provided, allowing inline-only plugins to visit nested inline nodes. When a
+  block visitor is provided, it can opt into child traversal with
+  `recurse: true`.
+
+### Documentation
+
+- Updated Node.js and Rust API references and usage guides to match the
+  current exported APIs.
+
 
 ### Changed
 
@@ -305,7 +310,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Rust `rlib` crate and Node.js integration test suite
 
 [2.0.1]: https://github.com/phothinmg/peisar/compare/2.0.0...2.0.1
-[2.1.0]: https://github.com/phothinmg/peisar/compare/2.0.1...2.1.0
+[2.2.0]: https://github.com/phothinmg/peisar/compare/2.1.13...2.2.0
 [2.0.0]: https://github.com/phothinmg/peisar/compare/1.2.3...2.0.0
 [1.2.0]: https://github.com/phothinmg/peisar/compare/1.1.0...1.2.0
 [1.0.0]: https://github.com/phothinmg/peisar/compare/0.3.0...1.0.0

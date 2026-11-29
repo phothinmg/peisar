@@ -34,7 +34,7 @@ Add Peisar to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-peisar = "2.1.13"
+peisar = "2.2.0"
 ```
 
 Then parse and render Markdown:

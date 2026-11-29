@@ -41,7 +41,7 @@ flags; the `npm` feature is only needed to build the Node.js bindings:
 
 ## Releases
 
-- [Release notes](./release-notes/2.1.0.md)
+- [Release notes — 2.2.0](./release-notes/2.2.0.md)
 - [Release notes](./release-notes/2.0.1.md)
 - [Full changelog](https://github.com/phothinmg/peisar/blob/main/CHANGELOG.md)
 - [Security policy](https://github.com/phothinmg/peisar/blob/main/SECURITY.md) and [threat model](https://github.com/phothinmg/peisar/blob/main/SECURITY_MODEL.md)

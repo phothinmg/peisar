@@ -110,7 +110,7 @@ No Cargo features are required for Rust APIs:
 
 ```toml
 [dependencies]
-peisar = "2.1.13"
+peisar = "2.2.0"
 ```
 
 Enable the `npm` feature only when building the Node.js bindings.

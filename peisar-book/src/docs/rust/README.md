@@ -7,7 +7,7 @@ and plugin APIs. These modules are available without Cargo feature flags.
 
 ```toml
 [dependencies]
-peisar = "2.1.13"
+peisar = "2.2.0"
 ```
 
 No Cargo features are needed when using Peisar from Rust. The `npm` feature
