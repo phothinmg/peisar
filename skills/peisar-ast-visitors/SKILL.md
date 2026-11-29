@@ -14,9 +14,9 @@ Register a visitor with `use()` on the `Peisar` instance. Both callbacks
 receive a **one-item tuple**, not a node directly.
 
 ```js
-const { Peisar } = require("peisar");
+const { peisar } = require("peisar");
 
-const document = new Peisar("# Hello", { fragment: true });
+const document = new peisar.Peisar("# Hello", { fragment: true });
 document.use({
   visitBlock([block]) {
     if (block.type === "Heading") {
@@ -43,49 +43,45 @@ An omitted return value keeps the node but does not recurse. `recurse`
 defaults to `false` — return `{ recurse: true }` (JS) or use
 `VisitControl::keep_and_recurse()` (Rust) to visit children. Callbacks may
 also mutate the supplied node. Traversal is pre-order, and replacement nodes
-are not re-visited. Visitors are applied each time `ast`, `astJson`, `html`,
-or `frontmatter` is read, so write visitors that are safe to run repeatedly.
+are not re-visited. If `visitBlock` is omitted, block traversal recurses
+automatically so an inline-only visitor can reach inline nodes. Visitors run
+when `ast`, `html`, or `frontmatter` is first accessed after registration;
+registering another plugin applies the updated plugin set on the next access.
 
 Node `type` values are PascalCase in the `ast` object: block nodes include
 `Heading`, `Paragraph`, `CodeBlock`, `BlockQuote`, `List`, `Table`,
 `ThematicBreak`, `HtmlBlock`, `LinkReferenceDefinition`, and `Comment`;
 inline nodes include `Text`, `Emphasis`, `Code`, `HtmlInline`,
 `Strikethrough`, `HardBreak`, `SoftBreak`, `Image`, `Link`, and
-`LinkReference`. (The `astJson` string uses snake_case types instead — see
-the peisar-parse-markdown skill.)
+`LinkReference`.
 
 ## Rust
 
-No Cargo features are required for Rust AST visitors. AST types are
-re-exported from `peisar::ast`; implement `PluginFactory` (from
-`peisar::plugin`) and run it over a parsed document with `visit_document_mut`.
+No Cargo features are required for Rust plugins. Register a `PeisarPlugin`
+with `Peisar::use_plugin()` or `PeisarAst::add_plugin()`. AST node types are
+available under `peisar::ast::tokens`.
 
 ```rust
-use peisar::ast::{AstOptions, Block, Document};
-use peisar::plugin::{InlineVisitControl, PluginFactory, VisitControl, visit_document_mut};
+use peisar::ast::tokens::Block;
+use peisar::plugin::{PeisarPlugin, VisitorControl};
+use peisar::Peisar;
 
-struct DemoteHeadings;
-
-impl PluginFactory for DemoteHeadings {
-    fn visit_block(&mut self, block: &mut Block) -> VisitControl {
-        if let Block::Heading { level, .. } = block {
+let mut document = Peisar::new("# Hello\n".into(), None);
+document.use_plugin(PeisarPlugin {
+    visit_block: Some(Box::new(|mut block| {
+        if let Block::Heading { level, .. } = &mut block {
             *level = (*level + 1).min(6);
         }
-        VisitControl::keep_and_recurse()
-    }
-    fn visit_inline(&mut self, _inline: &mut peisar::ast::Inline) -> InlineVisitControl {
-        InlineVisitControl::default()
-    }
-}
-
-let document = Document::parse("# Hello\n", &AstOptions::default(), None);
-let mut document = document;
-visit_document_mut(&mut document, &mut DemoteHeadings);
+        Some(VisitorControl {
+            recurse: Some(true),
+            ..Default::default()
+        })
+    })),
+    ..Default::default()
+});
+assert!(document.html().contains("<h2>Hello</h2>"));
 ```
 
-`VisitControl` mirrors the JS fields: `insert_before`, `insert_after`,
-`replace_with`, `remove`, and `recurse`. The high-level `Peisar` class
-does not accept Rust plugins — it registers plugins on the JS side through
-`use()` only. Use `Document::parse` plus `visit_document_mut` for Rust-side
-transformations. Use the high-level `Peisar` API for HTML rendering. See the
-[Rust API reference](../../peisar-book/src/docs/rust/apis.md) for the current public API.
+`VisitorControl` supports `insert_before`, `insert_after`, `replace_with`,
+`remove`, and `recurse`. See the [Rust API reference](../../peisar-book/src/docs/rust/apis.md)
+and [Rust plugin example](../../examples/rust/plugin.rs) for more details.

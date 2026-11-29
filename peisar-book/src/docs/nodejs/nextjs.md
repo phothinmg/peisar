@@ -44,11 +44,11 @@ module.exports = nextConfig;
 ## Example usage
 
 ```typescript
-import { Peisar } from "peisar";
+import { peisar } from "peisar";
 import fs from "node:fs";
 
 const content = fs.readFileSync("README.md", "utf8");
-const document = new Peisar(content, { fragment: true });
+const document = new peisar.Peisar(content, { fragment: true });
 
 export default function Home() {
   return <div dangerouslySetInnerHTML={{ __html: document.html }} />;

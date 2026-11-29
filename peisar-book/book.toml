@@ -1,5 +1,5 @@
 [book]
-title = "Peisar Documentation"
+title = "Peisar"
 authors = ["phothinmg"]
 language = "en"
 
@@ -7,3 +7,5 @@ language = "en"
 git-repository-url = "https://github.com/phothinmg/peisar"
 git-repository-icon = "fab-github"
 site-url = "/peisar/"
+additional-css = ["theme/icon.css"]
+additional-js = ["theme/icon.js"]

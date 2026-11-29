@@ -14,13 +14,13 @@ of nodes that the parser has already produced.
 
 ## Node.js
 
-Register a plain object with `Peisar.use()`. Parser callbacks receive a
+Register a plain object with `document.use()`. Parser callbacks receive a
 one-item tuple; visitor callbacks may also be included in the same plugin.
 
 ```js
-const { Peisar } = require("peisar");
+const { peisar } = require("peisar");
 
-const document = new Peisar("See [[Some Page]].", { fragment: true });
+const document = new peisar.Peisar("See [[Some Page]].", { fragment: true });
 const zero = { line: 0, column: 0, offset: 0 };
 
 document.use({
@@ -63,43 +63,40 @@ the text after the construct (e.g. a trailing period).
   automatically.
 
 Hook registration reparses the original source immediately. Register all
-hooks before depending on `ast`, `html`, `frontmatter`, or `astJson`. Nodes
+hooks before depending on `ast`, `html`, or `frontmatter`. Nodes
 produced by an inline hook are re-scanned from their end position, so a hook
 can chain constructs back to back.
 
 ## Rust
 
-No Cargo features are required for Rust parser hooks. Implement
-`PluginFactory::try_parse_block` / `try_parse_inline` (from
-`peisar::plugin`), register the hook in a `ParserHooks` registry, and parse
-with `md_to_ast_with_hooks` (re-exported from `peisar::ast`).
+No Cargo features are required for Rust parser hooks. Register a
+`PeisarPlugin` with `Peisar::use_plugin()` or `PeisarAst::add_plugin()`.
 
 ```rust
-use peisar::ast::{AstOptions, Document, md_to_ast_with_hooks};
-use peisar::plugin::{BlockParserContext, ParserHooks, PluginFactory};
+use peisar::ast::tokens::Block;
+use peisar::plugin::{BlockParseResult, PeisarPlugin};
+use peisar::Peisar;
 
-struct BangBreak;
-
-impl PluginFactory for BangBreak {
-    fn try_parse_block(&self, ctx: &BlockParserContext) -> Option<(peisar::ast::Block, usize)> {
-        if ctx.line.trim() != "!" {
-            return None; // decline
+let mut document = Peisar::new("# Hello\n\n!!!\n".into(), None);
+document.use_plugin(PeisarPlugin {
+    parse_block: Some(Box::new(|ctx| {
+        if ctx.line.trim() != "!!!" {
+            return None;
         }
-        let block = peisar::ast::Block::ThematicBreak {
-            pos: Default::default(),
-        };
-        Some((block, 1))
-    }
-}
-
-let hooks = ParserHooks::empty().with(&BangBreak);
-let document: Document =
-    md_to_ast_with_hooks("!\n", &AstOptions::default(), None, &hooks);
+        Some(BlockParseResult {
+            block: Some(Block::ThematicBreak {
+                pos: Default::default(),
+            }),
+            consumed: Some(1),
+        })
+    })),
+    ..Default::default()
+});
+assert!(document.html().contains("<hr />"));
 ```
 
-Hooks run in registration order; the first hook that returns `Some`
-claims the position. Block hooks consume at least one line; inline hooks
-return the node and the number of characters consumed from `rest`.
-The high-level `Peisar` class registers plugins on the JS side through
-`use()` only — use `md_to_ast_with_hooks` for Rust-side hooks. See the
-[Rust API reference](../../peisar-book/src/docs/rust/apis.md) for the current public API.
+Hooks run before built-in parsers; return `None` to decline. Block hooks
+consume at least one line; inline hooks return the node and the number of
+characters consumed from `rest`. See the
+[Rust API reference](../../peisar-book/src/docs/rust/apis.md) and
+[Rust plugin example](../../examples/rust/plugin.rs) for the current API.

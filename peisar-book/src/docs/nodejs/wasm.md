@@ -43,9 +43,9 @@ You can control binding selection with `NAPI_RS_FORCE_WASI`:
 For browser apps, import the WASM package directly:
 
 ```ts
-import { Peisar } from "@peisar/peisar-wasm32-wasi";
+import { peisar } from "@peisar/peisar-wasm32-wasi";
 
-const document = new Peisar("# Hello", { fragment: true });
+const document = new peisar.Peisar("# Hello", { fragment: true });
 console.log(document.html);
 ```
 

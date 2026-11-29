@@ -9,8 +9,8 @@ Markdown (GFM) extensions and Kramdown block attributes. Where peisar differs
 from strict CommonMark, the difference is called out explicitly.
 
 ```js
-const { Peisar } = require("peisar");
-const doc = new Peisar("# Hello **world**", { fragment: true });
+const { peisar } = require("peisar");
+const doc = new peisar.Peisar("# Hello **world**", { fragment: true });
 doc.html;      // <h1>Hello <strong>world</strong></h1>\n
 doc.ast;       // JavaScript AST object
 doc.frontmatter; // { frontmatterType: "Empty", raw: "" }
@@ -471,18 +471,17 @@ Node kinds — blocks: `Heading` (level 1–6), `Paragraph`, `CodeBlock`
 (alt/url/title), `Link` (text/url/title/autolink), `LinkReference`
 (text/label/url/title).
 
-Task state: `"Unchecked"` / `"Checked"` (type `PeisarTaskState`). Table
-alignment: `"Default"` / `"Left"` / `"Center"` / `"Right"` (type
-`PeisarTableCellAlignment`, arrays as `PeisarTableCellAlignments`). Emphasis
-level type: `PeisarEmphasisLevel`. All four type unions are exported from the
-package root.
+Task state: `"Unchecked"` / `"Checked"` (`peisar.TaskState`). Table alignment:
+`"Default"` / `"Left"` / `"Center"` / `"Right"` (`peisar.TableCellAlignment`).
+Emphasis levels are `"Italic"` / `"Bold"` (`peisar.EmphasisLevel`). These
+types are available in the `peisar` namespace.
 
 ---
 
 ## 6. Extensibility (not default syntax)
 
 Custom syntax is added per-document, not by the language itself. Use the
-`Peisar.use()` plugin API:
+`document.use()` plugin API:
 
 - `use({ parseBlock, parseInline })` — hooks that run **before** the
   built-in matchers; block hooks receive `{ line, lineIndex, lines }` and
@@ -491,5 +490,9 @@ Custom syntax is added per-document, not by the language itself. Use the
 - `use({ visitBlock, visitInline })` — post-parse transforms with
   control objects (`insertBefore`, `insertAfter`, `replaceWith`, `remove`,
   `recurse`).
+- When `visitBlock` is omitted, block traversal recurses automatically so an
+  inline-only visitor can reach inline nodes. If it is supplied, return
+  `{ recurse: true }` to visit that block's children. Visitors run on the next
+  `ast`, `html`, or `frontmatter` access after registration.
 
 These do not change the default language described above.

@@ -12,9 +12,9 @@ returned as raw text; Peisar does not deserialize it.
 ## Node.js
 
 ```js
-const { Peisar } = require("peisar");
+const { peisar } = require("peisar");
 
-const document = new Peisar("# Hello **world**", { fragment: true });
+const document = new peisar.Peisar("# Hello **world**", { fragment: true });
 console.log(document.html);
 console.log(document.ast);
 console.log(document.frontmatter);
@@ -23,9 +23,10 @@ console.log(document.frontmatter);
 `Peisar` accepts optional GFM, Kramdown, file-name, and rendering options.
 Use `document.use(plugin)` to register parser hooks or AST visitors.
 
-`document.frontmatter` contains `frontmatterType` (`"yaml"`, `"toml"`,
-`"json"`, or `"empty"`) and the raw frontmatter text in `raw`. Parse the
-content with an application-level YAML, TOML, or JSON library if needed.
+`document.frontmatter` contains `frontmatterType` (`"Yaml"`, `"Toml"`,
+`"Json"`, or `"Empty"`) and the raw frontmatter text in `raw`. It is not
+deserialized. For standalone data, the package also exports
+`toml.parseToml` / `toml.parseTomlAsync` and `yaml.yamlParser` / `yaml.loadYaml`.
 
 ## Rust
 
@@ -48,7 +49,9 @@ The lower-level Rust APIs are available without Cargo features:
 
 - `peisar::ast` for AST types and parser helpers
 - `peisar::render` for HTML rendering
-- `peisar::plugin` for plugin types and visitors
+- `peisar::plugin` for plugin types, callbacks, and parser hooks
+- `peisar::yaml` for YAML parsing and file loading
+- `peisar::toml` for the TOML parser
 
 `Peisar::frontmatter()` returns a `Frontmatter` value with a format enum and
 raw content. The `npm` Cargo feature is only needed when building the Node.js

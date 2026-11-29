@@ -6,7 +6,7 @@
 - GFM tables, strikethrough, task lists, and autolinks
 - Kramdown block attributes such as `{:#intro .lead key="value"}`
 - YAML, TOML, and JSON frontmatter extraction (raw content, not deserialized)
-- AST visitors and parser hooks through `Peisar.use()`
+- AST visitors and parser hooks through `document.use()`
 - Native Node.js addon and Rust library surfaces
 
 ## Get started

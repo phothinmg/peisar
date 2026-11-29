@@ -20,15 +20,15 @@ consumed by the host application.
 
 | Component | Code | Notes |
 |---|---|---|
-| Markdown parser and AST | `src/peisar_core/parsers/`, `tokens/`, `options.rs` | Parses Markdown into AST nodes, including GFM, Kramdown attributes, source spans, and optional plugin hooks. |
-| HTML renderer | `src/html.rs` | Renders AST nodes to HTML; escapes text and attribute values, while raw HTML passes through. |
-| Frontmatter | `src/peisar_core/frontmatter.rs`, `src/parser.rs` | Extracts YAML/TOML/JSON frontmatter as raw content; it does not parse those formats. |
-| Public API and N-API bindings | `src/lib.rs`, `src/parser.rs`, `src/config.rs`, `src/peisar_core/control.rs` | Exposes `Peisar`, options, AST/render/plugin modules, and the Node.js `use()` plugin method. |
+| Markdown parser and AST | `src/peisar_core/parsers/`, `src/peisar_core/tokens/`, `src/peisar_core/options.rs` | Parses Markdown into AST nodes, including GFM, Kramdown attributes, source spans, and optional plugin hooks. |
+| HTML renderer | `src/peisar_core/html.rs` | Renders AST nodes to HTML; escapes text and attribute values, while raw HTML passes through. |
+| Frontmatter | `src/peisar_core/frontmatter/`, `src/peisar_core/mod.rs` | Extracts YAML/TOML/JSON frontmatter as raw content; it does not parse those formats. |
+| Public API and N-API bindings | `src/lib.rs`, `src/peisar_core/` | Exposes `Peisar`, options, AST/render/plugin/TOML/YAML modules, and Node.js `peisar`, `toml`, and `yaml` namespaces. |
 | Build and release | `.github/workflows/ci.yml`, `scripts/`, `package.json`, `napi.config.json`, `Cargo.toml` | Supply-chain and release-pipeline risks are out of scope **[maintainer]**. |
 
 ## Entry points and who reaches them
 
-- Node.js: `new Peisar(markdown, options?)`, followed by the `ast`,
+- Node.js: `new peisar.Peisar(markdown, options?)`, followed by the `ast`,
   `html`, or `frontmatter` property; `document.use(plugin)` registers
   developer-supplied parser hooks or AST visitors.
 - Rust: `Peisar::new` provides the high-level parse/render API.

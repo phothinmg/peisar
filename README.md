@@ -1,7 +1,7 @@
 <!-- markdownlint-disable MD033 -->
 <!-- markdownlint-disable MD041 -->
 <div align="center">
- <img src="https://susee.phothin.dev/logo/peisar.webp" width="160" height="160" alt="prisar" />
+ <img src="peisar.svg" width="128" height="128" alt="Peisar palm-leaf manuscript logo" />
   <h1>Peisar</h1>
   <p>A practical Markdown parser engineered in Rust</p>
 </div>
@@ -26,7 +26,7 @@ is also exposed to Node.js through N-API.
 - GFM tables, strikethrough, task lists, and autolinks
 - Kramdown block attributes such as `{:#intro .lead key="value"}`
 - YAML, TOML, and JSON frontmatter extraction (raw content, not deserialized)
-- AST visitors and parser hooks through `Peisar.use()`
+- AST visitors and parser hooks through `document.use()`
 - Native Node.js addon and Rust library surfaces
 
 ## Install
@@ -41,7 +41,7 @@ npm i peisar
 
 ```toml
 [dependencies]
-peisar = "2.1.0"
+peisar = "2.1.13"
 ```
 
 ## Quick start
@@ -49,9 +49,9 @@ peisar = "2.1.0"
 ### Node.js
 
 ```js
-const { Peisar } = require("peisar");
+const { peisar } = require("peisar");
 
-const document = new Peisar("# Hello **world**", { fragment: true });
+const document = new peisar.Peisar("# Hello **world**", { fragment: true });
 
 console.log(document.html);
 console.log(document.ast);
@@ -122,7 +122,7 @@ input, and parser configuration.
 
 ```sh
 npm install
-npm run test
+npm run spec:test
 npm run build
 cargo test
 ```

@@ -44,3 +44,7 @@ path = "spec-tests/rust/common_mark.rs"
 [[test]]
 name = "gfm"
 path = "spec-tests/rust/gfm.rs"
+
+[[test]]
+name = "plugins"
+path = "spec-tests/rust/plugins.rs"

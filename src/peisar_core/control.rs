@@ -237,7 +237,7 @@ impl PluginFactory for RegisteredPlugin {
     fn visit_block(&mut self, block: &mut Block) -> VisitControl {
         let cb = match &self.visit_block {
             Some(cb) => cb,
-            _ => return VisitControl::default(),
+            _ => return VisitControl::keep_and_recurse(),
         };
         // `borrow_back` creates a short-lived `Function` bound to `env`;
         // calling it runs the JS function inline on this (main) thread.

@@ -35,6 +35,7 @@
     "rlib",
     "serde",
     "Setext",
+    "strikethrough",
     "strikethroughs",
     "threadsafe",
     "TSFN",

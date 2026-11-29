@@ -18,7 +18,7 @@ To add Peisar to a Rust project, include it in your `Cargo.toml`. No special fea
 
 ```toml
 [dependencies]
-peisar = "2.1.0"
+peisar = "2.1.13"
 ```
 
 The `npm` Cargo feature is reserved strictly for building the N-API native Node.js bindings and should not be enabled in pure Rust projects.
@@ -35,4 +35,4 @@ The npm package supports pre-compiled N-API binaries targeting:
 
 ### Rust Targets
 
-As a pure Rust crate, Peisar compiles to any target supported by the Rust compiler (`rustc`) supporting `std` (edition 2021+), including embedded systems, WebAssembly targets (`wasm32-wasip1`), and serverless environments.
+As a pure Rust crate, Peisar compiles to any target supported by Rust 1.88 or later that supports `std`, including WebAssembly targets such as `wasm32-wasip1`.

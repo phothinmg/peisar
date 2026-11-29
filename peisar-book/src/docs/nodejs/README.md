@@ -10,7 +10,8 @@ runtime, and API-specific guides.
 ## At a glance
 
 - Package: `peisar`
-- Module surface: `require("peisar")` or `import ... from "peisar"`
+- Module surface: named `peisar`, `toml`, and `yaml` namespaces from
+  `require("peisar")` or `import ... from "peisar"`
 - Runtime requirement: see the `engines.node` field in the root
   [package.json](https://github.com/phothinmg/peisar/blob/main/package.json)
 - Browser and WASI runtimes: see [WASM](./wasm.md)
@@ -28,9 +29,9 @@ npm i peisar
 ## Basic usage
 
 ```js
-const { Peisar } = require("peisar");
+const { peisar } = require("peisar");
 
-const document = new Peisar(
+const document = new peisar.Peisar(
   `---
 title: Hello
 ---
@@ -50,11 +51,13 @@ classes and properties:
 
 | Export | Purpose |
 | --- | --- |
-| `Peisar` | Parse one Markdown document and read `ast`, `html`, or `frontmatter` |
-| `PeisarAst` | Parse a document and read its AST or frontmatter without rendering |
-| `document.frontmatter` | Read the detected frontmatter type and raw contents |
+| `peisar.Peisar` | Parse one Markdown document and read `ast`, `html`, or `frontmatter` |
+| `peisar.PeisarAst` | Parse a document and read its AST or frontmatter without rendering |
+| `toml.parseToml`, `toml.parseTomlAsync` | Parse TOML synchronously or asynchronously |
+| `yaml.yamlParser`, `yaml.loadYaml` | Parse YAML text or load a YAML file |
 
-Frontmatter is returned as `{ frontmatterType, raw }`. The type is `"Yaml"`,
+The classes and API types are under the `peisar` namespace. Frontmatter is
+returned as `{ frontmatterType, raw }`. The type is `"Yaml"`,
 `"Toml"`, `"Json"`, or `"Empty"`; Peisar does not deserialize the raw content.
 See the [API reference](./apis.md) for the formats and shape.
 
@@ -63,7 +66,7 @@ Detailed signatures and option shapes are in the
 
 ## Preferred extension API
 
-Use `Peisar.use()` for Node.js integrations. A plugin may provide any
+Use `document.use()` for Node.js integrations. A plugin may provide any
 combination of:
 
 - `visitBlock`
@@ -72,9 +75,9 @@ combination of:
 - `parseInline`
 
 ```js
-const { Peisar } = require("peisar");
+const { peisar } = require("peisar");
 
-const document = new Peisar("# Hello", { fragment: true });
+const document = new peisar.Peisar("# Hello", { fragment: true });
 
 document.use({
   visitBlock([block]) {

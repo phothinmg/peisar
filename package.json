@@ -22,7 +22,7 @@
     "index.d.ts",
     "package.json",
     "browser",
-    "peisar.webp"
+    "peisar.svg"
   ],
   "type": "module",
   "main": "index.cjs",

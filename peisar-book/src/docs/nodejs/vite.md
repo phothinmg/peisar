@@ -72,9 +72,9 @@ npm i @peisar/peisar-wasm32-wasi
 ## Basic usage
 
 ```ts
-import { Peisar } from "@peisar/peisar-wasm32-wasi";
+import { peisar } from "@peisar/peisar-wasm32-wasi";
 
-const document = new Peisar("# Hello from Vite", { fragment: true });
+const document = new peisar.Peisar("# Hello from Vite", { fragment: true });
 
 console.log(document.html);
 ```

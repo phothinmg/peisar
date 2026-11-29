@@ -54,6 +54,7 @@ cargo test --test common_mark inline_parsing_v0_31_2
 # For GFM
 sleep 1
 cargo test --test gfm
+cargo test --test plugins
 
 # Testing NodeJs Surface
 # For Commonmark Spec
@@ -69,6 +70,7 @@ sleep 1
 npm test -- --test-name-pattern="Inline parsing Tests" common_mark.test.js
 # For GFM
 npm test -- --test-name-pattern="GFM examples" gfm.test.js
+npm test -- plugins.test.js
 
 # Go back to repo root
 sleep 3

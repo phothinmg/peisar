@@ -25,27 +25,26 @@ and plugin APIs:
 ```text
 src/
 ├── lib.rs                    public modules and root re-exports
-├── config.rs                 parser and rendering options
-├── html.rs                   HTML rendering
-├── parser.rs                 high-level Peisar API and N-API binding
-└── peisar_core/
-    ├── frontmatter.rs        frontmatter extraction and types
+├── peisar_core/
+    ├── config.rs             parser and rendering options
     ├── control.rs            plugin interfaces and visitor controls
+    ├── frontmatter/          frontmatter extraction and types
+    ├── html.rs               HTML rendering
     ├── options.rs            AST parsing options
     ├── parsers/              block, inline, attribute, and plugin parsers
-    └── tokens/               AST nodes and source spans
+    │   └── tokens/           AST nodes and source spans
+├── toml/                     TOML parsing
+└── yaml/                     YAML parsing helpers
 ```
 
-`npm run test` builds the addon in a temporary `tests/` directory and runs
-the Node integration tests there. The test file is kept as `.txt` so
-`node --test` does not auto-discover it. Agent Skills for AI coding tools
-are in `skills/`.
+Node.js API integration and Markdown specification tests are in
+`spec-tests/nodejs/`. Agent Skills for AI coding tools are in `skills/`.
 
-The crate's public APIs are `peisar::{Peisar, PeisarOptions}`,
-`peisar::ast`, `peisar::render`, and `peisar::plugin`; no Cargo feature is
-needed for Rust use. The high-level `Peisar` API exposes `ast()`, `html()`,
-`frontmatter()`, and `use_plugin()`. Its Node.js binding provides `ast`,
-`html`, and `frontmatter` properties and a `use()` method for plugins.
+The crate's public APIs include `peisar::{Peisar, PeisarOptions}`,
+`peisar::ast`, `peisar::render`, `peisar::plugin`, `peisar::toml`, and
+`peisar::yaml`; no Cargo feature is needed for Rust use. The high-level
+`Peisar` API exposes `ast()`, `html()`, `frontmatter()`, and `use_plugin()`.
+The Node.js package exports `peisar`, `toml`, and `yaml` namespaces.
 Frontmatter contains its detected type and raw contents; it is not
 deserialized. The `npm` feature enables N-API bindings. Generated
 TypeScript declarations (`index.d.ts`) come from the N-API build — never
@@ -53,26 +52,24 @@ hand-edit them.
 
 ## Development workflow
 
-Build and test the native addon (this also regenerates the package loader and
+Build the native addon (this also regenerates the package loader and
 TypeScript declarations):
 
 ```sh
-npm run test
+npm run build
 ```
 
 Run all checks before opening a pull request:
 
 ```sh
-npm run test          # after changing N-API-annotated Rust code
-                      # Node.js integration tests
-npm run build         # package build (index.cjs / index.mjs / index.d.ts)
+npm run spec:test      # Rust and Node.js specification tests
+npm run build          # package build (index.cjs / index.mjs / index.d.ts)
 cargo test            # Rust parser and integration tests
 cargo fmt             # formatting (required by the commit helper)
 ```
 
-`npm run test` compiles a fresh addon in a temporary `tests/` directory and
-runs the Node.js integration tests against it — it covers both the build and
-the test step after N-API-visible Rust types or methods change.
+`npm run spec:test` runs the Rust and Node.js specification tests after
+changes to parser behavior or the N-API surface.
 
 ### Fixing a GPG key database lock
 
@@ -84,10 +81,10 @@ removing the lock file. Do not run this command on other systems.
 
 - Keep the public APIs in `peisar::ast`, `peisar::render`, and
   `peisar::plugin` aligned with their Node.js bindings.
-- Use `Peisar.use()` for Node.js plugin integrations. A plugin can combine
+- Use `document.use()` for Node.js plugin integrations. A plugin can combine
   AST visitors (`visitBlock`, `visitInline`) and parser hooks (`parseBlock`,
   `parseInline`).
-- Add or update Node.js integration tests in `scripts/peisar.test.txt` when
+- Add or update Node.js integration tests in `spec-tests/nodejs/` when
   changing the N-API surface; run `cargo test` for Rust changes.
 
 ## Commit message convention
@@ -119,7 +116,7 @@ npm run commit          # prompts for type and message, formats, commits, pushes
 
 1. Fork the repository and create a branch from `main`.
 2. Make your changes and add tests.
-3. Run the full check list (`cargo fmt`, `npm run test`,
+3. Run the full check list (`cargo fmt`, `npm run spec:test`,
    `cargo test`) and make sure everything passes.
 4. Commit using the conventional format above.
 5. Open a pull request against `main` with a short description of the change

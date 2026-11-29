@@ -26,10 +26,10 @@ they can be updated between npm and crates.io releases.
 
 ### Current API reference
 
-The API references cover the single-document parser, AST access, and plugin
-interfaces. The Node.js reference covers the `peisar` namespace. Rust's `ast`
-and `plugin` modules are available without Cargo feature flags; the `npm`
-feature is only needed to build the Node.js bindings:
+The API references cover the single-document parser, AST access, plugins, and
+the TOML/YAML utilities. The Node.js package exports `peisar`, `toml`, and
+`yaml` namespaces. Rust's public modules are available without Cargo feature
+flags; the `npm` feature is only needed to build the Node.js bindings:
 
 - [Node.js API](./nodejs/apis.md)
 - [Rust API](./rust/apis.md)
@@ -41,8 +41,8 @@ feature is only needed to build the Node.js bindings:
 
 ## Releases
 
-- [Release notes](./release-notes/2.1.0.md) for the next version
-- [Release notes](./release-notes/2.0.1.md) for the current release
+- [Release notes](./release-notes/2.1.0.md)
+- [Release notes](./release-notes/2.0.1.md)
 - [Full changelog](https://github.com/phothinmg/peisar/blob/main/CHANGELOG.md)
 - [Security policy](https://github.com/phothinmg/peisar/blob/main/SECURITY.md) and [threat model](https://github.com/phothinmg/peisar/blob/main/SECURITY_MODEL.md)
 

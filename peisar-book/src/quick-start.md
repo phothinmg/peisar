@@ -15,9 +15,9 @@ npm install peisar
 Parse and render a Markdown document:
 
 ```js
-import { Peisar } from "peisar";
+import { peisar } from "peisar";
 
-const document = new Peisar("# Hello **world**", { fragment: true });
+const document = new peisar.Peisar("# Hello **world**", { fragment: true });
 
 console.log(document.html);
 // <h1>Hello <strong>world</strong></h1>
@@ -34,7 +34,7 @@ Add Peisar to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-peisar = "2.1.0"
+peisar = "2.1.13"
 ```
 
 Then parse and render Markdown:

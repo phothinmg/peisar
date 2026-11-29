@@ -5,56 +5,56 @@ description: Build, test, and modify Peisar's Rust implementation and native Nod
 
 # Peisar Development
 
-Peisar is a pure Markdown parser: it parses and renders Markdown strings
-and never touches the filesystem. There is no cache, watcher, theme, or
-site-generation surface. The crate provides a high-level parser wrapper and
-re-exports AST and plugin APIs from the `peisar_ast` dependency.
+Peisar provides a Rust Markdown parser, renderer, frontmatter extractor,
+plugin API, and optional Node.js N-API bindings.
 
 ## Layout
 
 ```text
 src/
-├── ast.rs                             AST type and parser re-exports
-├── core/
+├── lib.rs                             public modules and root re-exports
+├── peisar_core/
 │   ├── config.rs                      parser and rendering options
-│   ├── html.rs                        HTML rendering integration
-│   └── parser.rs                      Peisar wrapper and N-API binding
-├── plugin.rs                          plugin API re-exports
-└── lib.rs                             public modules and root re-exports
+│   ├── control.rs                     plugin callbacks and controls
+│   ├── frontmatter/                   frontmatter extraction and types
+│   ├── html.rs                        HTML rendering
+│   ├── options.rs                     AST parsing options
+│   ├── parsers/                       block, inline, and plugin parsers
+│   └── tokens/                        AST nodes and source spans
+├── toml/                              TOML parsing
+└── yaml/                              YAML parsing helpers
 ```
 
 `Peisar` and `PeisarOptions` are re-exported at the crate root. The Rust
-`ast` and `plugin` modules require no Cargo features. The `npm` feature
-enables N-API bindings; the Node.js `Peisar` class exposes `ast`, `html`,
-`frontmatter`, `astJson`, and `use()`. The generated TypeScript declarations
-are output by the N-API build; do not hand-edit them.
+`ast`, `render`, `plugin`, `toml`, and `yaml` modules require no Cargo
+features. The `npm` feature enables N-API bindings; the Node.js package
+exports `peisar`, `toml`, and `yaml` namespaces. The `peisar` namespace
+contains `Peisar` (`ast`, `html`, and `frontmatter` getters, `use()`, and
+`setHtmlCacheEnabled()`), `PeisarAst`, and the related types. The generated
+TypeScript declarations are output by the N-API build; do not hand-edit them.
 
 ## Build and test
 
 ```sh
 npm install
-npm run test
+npm run spec:test
 npm run build
 cargo test
 ```
 
-`npm run test` builds a fresh addon in a temporary `tests/` directory,
-regenerates the package loader and TypeScript declarations, and runs the
-Node integration tests in `scripts/peisar.test.txt`. `npm run build`
-produces the published package files (`index.cjs`, `index.mjs`,
-`index.d.ts`). Use `cargo test` for Rust tests.
+`npm run spec:test` runs the Rust and Node.js specification tests.
+`npm run build` produces the package loaders and TypeScript declarations.
+Use `cargo test` for Rust unit and integration tests.
 
 Do not hand-edit the generated `index.d.ts`; the type unions in the
-`types.d.ts` header (`PeisarEmphasisLevel`, `PeisarTaskState`,
-`PeisarTableCellAlignment(s)`) are written by `scripts/tests.sh` and
-`scripts/build.sh`.
+declaration file are generated as part of the N-API build.
 
 ## Change guidelines
 
-- AST and plugin implementation changes belong in `peisar_ast`; update this
-  crate's re-exports or N-API wrapper only when its integration surface
+- AST and plugin implementation changes belong in `src/peisar_core/`; update
+  the crate's public modules or N-API wrapper when its integration surface
   changes.
-- Prefer `Peisar.use()` for Node.js plugin integrations.
+- Prefer `document.use()` for Node.js plugin integrations.
 - napi numerics: config fields crossing the boundary use `i64`/`u32` (not
   `u64`/`usize`); clamp in the resolved accessors.
 - Rust consumers use `peisar::ast` and `peisar::plugin` without feature

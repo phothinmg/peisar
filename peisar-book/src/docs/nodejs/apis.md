@@ -1,115 +1,118 @@
 # Node.js API reference
 
-This document covers the Node.js API in the `peisar` namespace exposed by the
-`peisar` package. Its main entry point parses and renders a single Markdown
-document.
-
-## `peisar` API
-
-| Export | Kind | Purpose |
-| --- | --- | --- |
-| `Peisar` | class | Parse Markdown and access its AST, HTML, and frontmatter |
-| `PeisarAst` | class | Parse Markdown and access its AST and frontmatter |
-| `PeisarOptions`, `AstOptions`, `RenderOptions` | interfaces | Configure parsing and rendering |
-| `PeisarDocument`, `Block`, `Inline`, and supporting AST types | types | Describe AST nodes, spans, attributes, and table/list data |
-| `PeisarPlugin` and plugin context/result/control types | interfaces and types | Implement parser hooks and AST visitors |
-| `Frontmatter`, `FrontmatterType`, `FrontmatterResult` | interface and type | Describe extracted frontmatter |
-
-## `Peisar`
-
-### Constructor
-
-```ts
-new Peisar(markdown: string, options?: PeisarOptions)
-```
-
-### Getters
-
-| Member | Type | Description |
-| --- | --- | --- |
-| `ast` | `PeisarDocument` | Parsed AST as a JavaScript object |
-| `html` | string | Rendered HTML |
-| `frontmatter` | `Frontmatter` | Detected format and raw frontmatter content; not deserialized |
-
-### Methods
-
-`use(plugin)` registers parser hooks, AST visitors, or both on the document.
-Registering a plugin invalidates any cached HTML.
-
-`setHtmlCacheEnabled(enabled)` enables or disables an instance-local cache of
-the most recently rendered HTML. Caching is disabled by default and is cleared
-when disabled or when a plugin is registered.
+The `peisar` package exports three namespaces: `peisar` for Markdown parsing
+and rendering, `toml` for TOML parsing, and `yaml` for YAML parsing.
 
 ```js
-const { Peisar } = require("peisar");
+const { peisar, toml, yaml } = require("peisar");
+```
 
-const document = new Peisar("# Hello", { fragment: true });
+In ES modules, use the same named namespace exports:
+
+```ts
+import { peisar, toml, yaml } from "peisar";
+```
+
+## `peisar.Peisar`
+
+```ts
+new peisar.Peisar(markdown: string, options?: peisar.PeisarOptions)
+```
+
+| Member | Kind | Type | Description |
+| --- | --- | --- | --- |
+| `ast` | getter | `peisar.PeisarDocument` | Parsed AST as a JavaScript object |
+| `html` | getter | `string` | Rendered HTML |
+| `frontmatter` | getter | `peisar.Frontmatter` | Detected frontmatter type and raw content |
+| `use(plugin)` | method | `void` | Register parser hooks, AST visitors, or both |
+| `setHtmlCacheEnabled(enabled)` | method | `void` | Enable or disable this instance's rendered-HTML cache |
+
+HTML caching is disabled by default. When enabled, the most recently rendered
+HTML is retained until a plugin is registered or caching is disabled.
+
+```js
+const { peisar } = require("peisar");
+
+const document = new peisar.Peisar("# Hello", { fragment: true });
 document.use({
   visitBlock([block]) {
     if (block.type === "Heading") return { recurse: true };
   },
 });
+console.log(document.html);
 ```
 
-Visitor callbacks receive a one-element tuple containing the node, so
-`visitBlock([block])` and `visitInline([inline])` are the callback forms.
-Visitors run when the AST or HTML is accessed. Parser hooks run before the
-built-in matchers; registering them reparses the original source.
+## `peisar.PeisarAst`
 
-## `PeisarAst`
-
-`PeisarAst` provides lower-level parsing without rendering:
+`PeisarAst` parses Markdown and exposes its AST and frontmatter without HTML
+rendering.
 
 ```js
-const { PeisarAst } = require("peisar");
-
-const parsed = new PeisarAst("# Hello");
+const parsed = new peisar.PeisarAst("# Hello");
 const ast = parsed.getAst();
 const frontmatter = parsed.getFrontmatter();
 ```
 
-It also provides `addPlugin(plugin)` and `clearPlugins()`. Its optional
-`AstOptions` supports `gfm`, `kramdown`, and `fileName`.
+The constructor accepts optional `peisar.AstOptions` (`gfm`, `kramdown`, and
+`fileName`). Plugins can be registered with `addPlugin(plugin)` and removed
+with `clearPlugins()`.
 
-## `PeisarOptions`
+## Options
 
-All properties are optional.
+All `peisar.PeisarOptions` properties are optional. `peisar.AstOptions`
+requires `gfm` and `kramdown`; `fileName` is optional.
 
-| Property | Type | Default | Description |
+| `PeisarOptions` property | Type | Default | Description |
 | --- | --- | --- | --- |
 | `gfm` | `boolean` | `true` | Enable GitHub Flavored Markdown |
 | `kramdown` | `boolean` | `true` | Enable Kramdown block attributes |
-| `fileName` | `string` | `undefined` | Attach a file name to the parsed document |
+| `fileName` | `string` | unset | Attach a file name to the AST root |
 | `fragment` | `boolean` | `false` | Render a fragment instead of a full HTML document |
 | `charset` | `boolean` | `true` | Include `<meta charset>` in full-document mode |
 | `viewport` | `boolean` | `true` | Include `<meta name="viewport">` in full-document mode |
-| `title` | `string` | `undefined` | HTML `<title>` in full-document mode |
-| `bodyClass` | `string` | `undefined` | Extra classes for `<body>` in full-document mode |
-| `style` | `string` | `undefined` | Inline CSS added to `<head>` |
+| `title` | `string` | unset | Set the HTML `<title>` in full-document mode |
+| `bodyClass` | `string` | unset | Add classes to `<body>` in full-document mode |
+| `style` | `string` | unset | Add inline CSS to `<head>` in full-document mode |
 
-## Plugin object
+`AstOptions` contains only `gfm`, `kramdown`, and `fileName`. With no options,
+GFM and Kramdown parsing are enabled and a complete HTML document is rendered.
 
-Each property is optional:
+## Plugins
+
+A plugin object may provide any combination of these optional callbacks:
 
 ```ts
-type Plugin = {
-  visitBlock?: (args: [block: object]) => VisitorControl | void;
-  visitInline?: (args: [inline: object]) => InlineVisitorControl | void;
-  parseBlock?: (args: [ctx: BlockParserContext]) => BlockParseResult | void;
-  parseInline?: (args: [ctx: InlineParserContext]) => InlineParseResult | void;
+type PeisarPlugin = {
+  visitBlock?: (args: [block: Block]) => VisitorControl | undefined;
+  visitInline?: (args: [inline: Inline]) => InlineVisitorControl | undefined;
+  parseBlock?: (args: [ctx: BlockParserContext]) => BlockParseResult | undefined;
+  parseInline?: (args: [ctx: InlineParserContext]) => InlineParseResult | undefined;
 };
 ```
 
-Visitor controls include `insertBefore`, `insertAfter`, `replaceWith`,
-`remove`, and `recurse`. Block parser hooks return a `block` and the number of
-lines consumed; inline hooks return an `inline` and the number of characters
-consumed. A parser hook can return `undefined` to decline the current input.
+Visitor callbacks receive a one-element tuple. If `visitBlock` is omitted,
+block traversal recurses automatically, allowing an inline-only visitor to
+reach inline nodes. If a `visitBlock` callback is supplied, return
+`{ recurse: true }` to visit that block's children. Visitor changes are
+applied the next time `ast`, `html`, or `frontmatter` is accessed after plugin
+registration.
 
-The generated TypeScript declarations place these classes and types under
-`peisar`; JavaScript examples can import the classes from the package root as
-shown above.
+Visitor controls use optional camel-case fields: `insertBefore`,
+`insertAfter`, `replaceWith`, `remove`, and `recurse`. Parser contexts contain
+`line`, `lineIndex`, and `lines` for blocks, or `rest` and `index` for inlines.
+Parser hooks return a node and `consumed` count (`block` and lines for block
+hooks; `inline` and characters for inline hooks). Return `undefined` to
+decline the current position. Registering a parser hook causes the original
+source to be parsed again with the hooks before the built-in parsers.
 
-Frontmatter is recognized at the start of the Markdown source:
+AST nodes and supporting types, including `Block`, `Inline`, `Span`,
+`Position`, and `FrontmatterType`, are also in the `peisar` namespace.
+
+## Frontmatter
+
+Frontmatter is extracted from the start of the Markdown source and returned
+as `{ frontmatterType, raw }`. It is not parsed or validated by the Markdown
+API.
 
 | Format | Opening | Closing |
 | --- | --- | --- |
@@ -117,8 +120,26 @@ Frontmatter is recognized at the start of the Markdown source:
 | TOML | `+++` | `+++` |
 | JSON | `{` or optional `;;;` followed by `{` | Matching `}`; with `;;;`, a closing `;;;` is required |
 
-The `raw` property contains the text between YAML/TOML delimiters or the
-complete JSON object without optional `;;;` delimiters. `frontmatterType` is
-one of `"Yaml"`, `"Toml"`, `"Json"`, or `"Empty"`. No YAML, TOML, or JSON
-parsing or validation is done. When no complete frontmatter is found, the
-type is `"Empty"` and `raw` is an empty string.
+The `raw` value omits YAML/TOML delimiters and contains the JSON object
+without optional `;;;` delimiters. `frontmatterType` is `"Yaml"`, `"Toml"`,
+`"Json"`, or `"Empty"`. Incomplete or unrecognized frontmatter yields
+`"Empty"` and an empty `raw` string.
+
+## `toml` namespace
+
+`toml.parseToml(source)` parses TOML synchronously. `toml.parseTomlAsync(source)`
+returns a `Promise`. Both return JavaScript objects; TOML datetime values are
+returned as ISO-8601 strings.
+
+```js
+const value = toml.parseToml('name = "Peisar"');
+```
+
+## `yaml` namespace
+
+- `yaml.yamlParser(yamlStr)` parses YAML text and returns a JavaScript value.
+- `yaml.loadYaml(filePath)` reads a YAML file relative to the process's
+  current working directory and parses it.
+
+Invalid YAML is reported as an error. These functions parse standalone YAML;
+the Markdown `frontmatter` getter only returns raw frontmatter text.

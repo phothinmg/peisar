@@ -7,7 +7,7 @@ and plugin APIs. These modules are available without Cargo feature flags.
 
 ```toml
 [dependencies]
-peisar = "2.1.0"
+peisar = "2.1.13"
 ```
 
 No Cargo features are needed when using Peisar from Rust. The `npm` feature
@@ -21,7 +21,9 @@ The public Rust API includes:
 | `peisar::{Frontmatter, FrontmatterType}` | Detected frontmatter format and raw content |
 | `peisar::ast` | AST types and parser helpers |
 | `peisar::render` | HTML renderer and render options |
-| `peisar::plugin` | Plugin types, traits, and visitor helpers |
+| `peisar::plugin` | Plugin types, callback contexts, and parser hooks |
+| `peisar::yaml` | YAML parsing and file loading |
+| `peisar::toml` | TOML parser |
 
 Frontmatter is extracted as raw content; it is not deserialized as YAML,
 TOML, or JSON.
