@@ -51,7 +51,8 @@
     "commit": "bash scripts/commit.sh",
     "benchmark": "bash scripts/benchmark.sh",
     "fix:gpg": "bash scripts/gpg.sh",
-    "spec:test": "bash scripts/spec_tests.sh"
+    "spec:test": "bash scripts/spec_tests.sh",
+    "dev": "mdbook serve peisar-book"
   },
   "devDependencies": {
     "@emnapi/core": "^2.0.0-alpha.5",

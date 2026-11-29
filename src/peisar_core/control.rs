@@ -358,7 +358,7 @@ impl PluginFactory for RegisteredPlugin {
     fn visit_block(&mut self, block: &mut Block) -> VisitControl {
         let cb = match &self.visit_block {
             Some(cb) => cb,
-            _ => return VisitControl::default(),
+            _ => return VisitControl::keep_and_recurse(),
         };
         let snapshot = block.clone();
         cb(snapshot).unwrap_or_default().into()
