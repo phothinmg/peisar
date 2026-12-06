@@ -54,6 +54,8 @@ declaration file are generated as part of the N-API build.
 - AST and plugin implementation changes belong in `src/peisar_core/`; update
   the crate's public modules or N-API wrapper when its integration surface
   changes.
+- Heading IDs are an opt-in HTML-rendering option (`heading_ids` in Rust,
+  `headingIds` in Node.js); generated IDs do not modify the parsed AST.
 - Prefer `document.use()` for Node.js plugin integrations.
 - napi numerics: config fields crossing the boundary use `i64`/`u32` (not
   `u64`/`usize`); clamp in the resolved accessors.

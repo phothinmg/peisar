@@ -21,7 +21,10 @@ console.log(document.frontmatter);
 ```
 
 `Peisar` accepts optional GFM, Kramdown, file-name, and rendering options.
-Use `document.use(plugin)` to register parser hooks or AST visitors.
+Set `headingIds: true` to generate slug IDs for headings during HTML
+rendering. Explicit heading IDs are preserved, repeated generated slugs get
+numeric suffixes, and the parsed AST is unchanged. Use `document.use(plugin)`
+to register parser hooks or AST visitors.
 
 `document.frontmatter` contains `frontmatterType` (`"Yaml"`, `"Toml"`,
 `"Json"`, or `"Empty"`) and the raw frontmatter text in `raw`. It is not
@@ -39,11 +42,16 @@ let mut document = Peisar::new(
     "# Hello\n".into(),
     Some(PeisarOptions {
         fragment: Some(true),
+        heading_ids: Some(true),
         ..Default::default()
     }),
 );
-assert_eq!(document.html(), "<h1>Hello</h1>\n");
+assert_eq!(document.html(), "<h1 id=\"hello\">Hello</h1>\n");
 ```
+
+Set `heading_ids: Some(true)` to generate heading slug IDs only in the rendered
+HTML. Explicit heading IDs are preserved; generated duplicates receive
+numeric suffixes. This does not modify the AST.
 
 The lower-level Rust APIs are available without Cargo features:
 
