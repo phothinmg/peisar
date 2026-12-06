@@ -24,9 +24,11 @@ assert_eq!(document.html(), "<h1>Hello</h1>\n");
 ```
 
 `PeisarOptions` configures GFM and Kramdown parsing, optional file metadata,
-and HTML output. Its default enables GFM and Kramdown and renders a complete
-HTML document. `Frontmatter` contains `frontmatter_type` and `raw`; its
-contents are not deserialized.
+and HTML output. Set `heading_ids: Some(true)` to generate slug IDs for `h1`
+through `h6`; explicit heading IDs are preserved. Its default enables GFM and
+Kramdown and renders a complete HTML document without generated heading IDs.
+`Frontmatter` contains `frontmatter_type` and `raw`; its contents are not
+deserialized.
 
 ## `peisar::ast`
 

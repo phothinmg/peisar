@@ -73,6 +73,7 @@ requires `gfm` and `kramdown`; `fileName` is optional.
 | `title` | `string` | unset | Set the HTML `<title>` in full-document mode |
 | `bodyClass` | `string` | unset | Add classes to `<body>` in full-document mode |
 | `style` | `string` | unset | Add inline CSS to `<head>` in full-document mode |
+| `headingIds` | `boolean` | `false` | Generate slug IDs on `h1` through `h6` unless a heading already has an explicit ID |
 
 `AstOptions` contains only `gfm`, `kramdown`, and `fileName`. With no options,
 GFM and Kramdown parsing are enabled and a complete HTML document is rendered.

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.1] - 2026-12-06
+
+### Added
+
+- The HTML renderer can generate optional heading IDs from heading text when
+  `heading_ids` is enabled. IDs are added during AST-to-HTML rendering rather
+  than stored in the parsed AST; duplicate slugs receive numeric suffixes and
+  explicit heading IDs are preserved.
+
 ## [3.0.0] - Unreleased
 
 ### Notes

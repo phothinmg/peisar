@@ -1,7 +1,7 @@
 <!-- markdownlint-disable MD033 -->
 <!-- markdownlint-disable MD041 -->
 <div align="center">
- <img src="peisar.svg" width="128" height="128" alt="Peisar palm-leaf manuscript logo" />
+ <img src="https://peisar.suseejs.org/peisar.svg" width="128" height="128" alt="Peisar" />
   <h1>Peisar</h1>
   <p>A practical Markdown parser engineered in Rust</p>
 </div>

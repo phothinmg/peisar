@@ -15,7 +15,7 @@
   </style>
   <rect width="1140" height="700" rx="12" fill="#ffffff"/>
   <text x="36" y="38" class="heading">Markdown renderer benchmarks</text>
-  <text x="36" y="61" class="subtitle">Peisar 2.1.1 - Node.js v26.13.0 - measured on this run</text>
+  <text x="36" y="61" class="subtitle">Peisar 2.2.0 - Node.js v26.13.1 - measured on this run</text>
   <rect x="64" y="78" width="14" height="14" rx="2" fill="#0969da"/>
   <text x="85" y="90" class="legend">Peisar</text>
   <rect x="274" y="78" width="14" height="14" rx="2" fill="#1a7f37"/>
@@ -31,9 +31,9 @@
 <text x="190" y="171" text-anchor="middle" class="category">Base</text>
 <text x="190" y="190" text-anchor="middle" class="scale">Scale: 0 - 25,000</text>
 <text x="570" y="171" text-anchor="middle" class="category">Medium</text>
-<text x="570" y="190" text-anchor="middle" class="scale">Scale: 0 - 5,000</text>
+<text x="570" y="190" text-anchor="middle" class="scale">Scale: 0 - 2,500</text>
 <text x="950" y="171" text-anchor="middle" class="category">Large</text>
-<text x="950" y="190" text-anchor="middle" class="scale">Scale: 0 - 1,000</text>
+<text x="950" y="190" text-anchor="middle" class="scale">Scale: 0 - 500</text>
 <line x1="45" y1="345" x2="335" y2="345" class="axis"/>
 <line x1="45" y1="207" x2="335" y2="207" class="grid"/>
 <line x1="45" y1="276" x2="335" y2="276" class="grid"/>
@@ -43,36 +43,36 @@
 <line x1="805" y1="345" x2="1095" y2="345" class="axis"/>
 <line x1="805" y1="207" x2="1095" y2="207" class="grid"/>
 <line x1="805" y1="276" x2="1095" y2="276" class="grid"/>
-<rect x="106" y="228.6" width="28" height="116.4" rx="2" fill="#0969da"/>
-<text x="120" y="223.6" text-anchor="middle" class="value">21,081</text>
-<rect x="141" y="301.4" width="28" height="43.6" rx="2" fill="#1a7f37"/>
-<text x="155" y="296.4" text-anchor="middle" class="value">7,895</text>
-<rect x="176" y="287.9" width="28" height="57.1" rx="2" fill="#bf8700"/>
-<text x="190" y="282.9" text-anchor="middle" class="value">10,348</text>
-<rect x="211" y="332.7" width="28" height="12.3" rx="2" fill="#cf222e"/>
-<text x="225" y="327.7" text-anchor="middle" class="value">2,227</text>
-<rect x="246" y="339.6" width="28" height="5.4" rx="2" fill="#8250df"/>
-<text x="260" y="334.6" text-anchor="middle" class="value">971</text>
-<rect x="486" y="268.8" width="28" height="76.2" rx="2" fill="#0969da"/>
-<text x="500" y="263.8" text-anchor="middle" class="value">2,760</text>
-<rect x="521" y="322.3" width="28" height="22.7" rx="2" fill="#1a7f37"/>
-<text x="535" y="317.3" text-anchor="middle" class="value">822</text>
-<rect x="556" y="303.9" width="28" height="41.1" rx="2" fill="#bf8700"/>
-<text x="570" y="298.9" text-anchor="middle" class="value">1,488</text>
-<rect x="591" y="335.2" width="28" height="9.8" rx="2" fill="#cf222e"/>
-<text x="605" y="330.2" text-anchor="middle" class="value">356</text>
-<rect x="626" y="341.9" width="28" height="3.1" rx="2" fill="#8250df"/>
-<text x="640" y="336.9" text-anchor="middle" class="value">113</text>
-<rect x="866" y="242.6" width="28" height="102.4" rx="2" fill="#0969da"/>
-<text x="880" y="237.6" text-anchor="middle" class="value">742</text>
-<rect x="901" y="314.8" width="28" height="30.2" rx="2" fill="#1a7f37"/>
-<text x="915" y="309.8" text-anchor="middle" class="value">219</text>
-<rect x="936" y="289.5" width="28" height="55.5" rx="2" fill="#bf8700"/>
-<text x="950" y="284.5" text-anchor="middle" class="value">402</text>
-<rect x="971" y="333.3" width="28" height="11.7" rx="2" fill="#cf222e"/>
-<text x="985" y="328.3" text-anchor="middle" class="value">85</text>
-<rect x="1006" y="341.6" width="28" height="3.4" rx="2" fill="#8250df"/>
-<text x="1020" y="336.6" text-anchor="middle" class="value">25</text>
+<rect x="106" y="239.7" width="28" height="105.3" rx="2" fill="#0969da"/>
+<text x="120" y="234.7" text-anchor="middle" class="value">19,074</text>
+<rect x="141" y="308.6" width="28" height="36.4" rx="2" fill="#1a7f37"/>
+<text x="155" y="303.6" text-anchor="middle" class="value">6,595</text>
+<rect x="176" y="287.6" width="28" height="57.4" rx="2" fill="#bf8700"/>
+<text x="190" y="282.6" text-anchor="middle" class="value">10,401</text>
+<rect x="211" y="332.5" width="28" height="12.5" rx="2" fill="#cf222e"/>
+<text x="225" y="327.5" text-anchor="middle" class="value">2,267</text>
+<rect x="246" y="339.9" width="28" height="5.1" rx="2" fill="#8250df"/>
+<text x="260" y="334.9" text-anchor="middle" class="value">919</text>
+<rect x="486" y="227.5" width="28" height="117.5" rx="2" fill="#0969da"/>
+<text x="500" y="222.5" text-anchor="middle" class="value">2,128</text>
+<rect x="521" y="300.2" width="28" height="44.8" rx="2" fill="#1a7f37"/>
+<text x="535" y="295.2" text-anchor="middle" class="value">812</text>
+<rect x="556" y="264.5" width="28" height="80.5" rx="2" fill="#bf8700"/>
+<text x="570" y="259.5" text-anchor="middle" class="value">1,459</text>
+<rect x="591" y="325.1" width="28" height="19.9" rx="2" fill="#cf222e"/>
+<text x="605" y="320.1" text-anchor="middle" class="value">361</text>
+<rect x="626" y="338.9" width="28" height="6.1" rx="2" fill="#8250df"/>
+<text x="640" y="333.9" text-anchor="middle" class="value">110</text>
+<rect x="866" y="239.7" width="28" height="105.3" rx="2" fill="#0969da"/>
+<text x="880" y="234.7" text-anchor="middle" class="value">381</text>
+<rect x="901" y="284.9" width="28" height="60.1" rx="2" fill="#1a7f37"/>
+<text x="915" y="279.9" text-anchor="middle" class="value">218</text>
+<rect x="936" y="241.1" width="28" height="103.9" rx="2" fill="#bf8700"/>
+<text x="950" y="236.1" text-anchor="middle" class="value">376</text>
+<rect x="971" y="321.4" width="28" height="23.6" rx="2" fill="#cf222e"/>
+<text x="985" y="316.4" text-anchor="middle" class="value">85</text>
+<rect x="1006" y="338.1" width="28" height="6.9" rx="2" fill="#8250df"/>
+<text x="1020" y="333.1" text-anchor="middle" class="value">25</text>
   <line x1="380" y1="154" x2="380" y2="362" class="grid"/>
   <line x1="760" y1="154" x2="760" y2="362" class="grid"/>
   <line x1="36" y1="382" x2="1104" y2="382" class="grid"/>
@@ -94,35 +94,35 @@
 <line x1="805" y1="495" x2="1095" y2="495" class="grid"/>
 <line x1="805" y1="564" x2="1095" y2="564" class="grid"/>
 <rect x="106" y="632.7" width="28" height="0.5" rx="2" fill="#0969da"/>
-<text x="120" y="627.7" text-anchor="middle" class="value">0.10</text>
+<text x="120" y="627.7" text-anchor="middle" class="value">0.12</text>
 <rect x="141" y="616.1" width="28" height="16.9" rx="2" fill="#1a7f37"/>
-<text x="155" y="611.1" text-anchor="middle" class="value">6.14</text>
-<rect x="176" y="620.5" width="28" height="12.5" rx="2" fill="#bf8700"/>
-<text x="190" y="615.5" text-anchor="middle" class="value">4.53</text>
+<text x="155" y="611.1" text-anchor="middle" class="value">6.11</text>
+<rect x="176" y="620.3" width="28" height="12.7" rx="2" fill="#bf8700"/>
+<text x="190" y="615.3" text-anchor="middle" class="value">4.58</text>
 <rect x="211" y="577.3" width="28" height="55.7" rx="2" fill="#cf222e"/>
 <text x="225" y="572.3" text-anchor="middle" class="value">20.18</text>
-<rect x="246" y="542.2" width="28" height="90.8" rx="2" fill="#8250df"/>
-<text x="260" y="537.2" text-anchor="middle" class="value">32.91</text>
+<rect x="246" y="543.1" width="28" height="89.9" rx="2" fill="#8250df"/>
+<text x="260" y="538.1" text-anchor="middle" class="value">32.56</text>
 <rect x="486" y="632.4" width="28" height="0.6" rx="2" fill="#0969da"/>
 <text x="500" y="627.4" text-anchor="middle" class="value">0.22</text>
-<rect x="521" y="596.2" width="28" height="36.8" rx="2" fill="#1a7f37"/>
-<text x="535" y="591.2" text-anchor="middle" class="value">13.32</text>
+<rect x="521" y="596.3" width="28" height="36.7" rx="2" fill="#1a7f37"/>
+<text x="535" y="591.3" text-anchor="middle" class="value">13.31</text>
 <rect x="556" y="607.6" width="28" height="25.4" rx="2" fill="#bf8700"/>
 <text x="570" y="602.6" text-anchor="middle" class="value">9.21</text>
 <rect x="591" y="554.1" width="28" height="78.9" rx="2" fill="#cf222e"/>
-<text x="605" y="549.1" text-anchor="middle" class="value">28.57</text>
-<rect x="626" y="523.3" width="28" height="109.7" rx="2" fill="#8250df"/>
-<text x="640" y="518.3" text-anchor="middle" class="value">39.74</text>
+<text x="605" y="549.1" text-anchor="middle" class="value">28.58</text>
+<rect x="626" y="526.2" width="28" height="106.8" rx="2" fill="#8250df"/>
+<text x="640" y="521.2" text-anchor="middle" class="value">38.69</text>
 <rect x="866" y="632.5" width="28" height="0.5" rx="2" fill="#0969da"/>
 <text x="880" y="627.5" text-anchor="middle" class="value">0.35</text>
 <rect x="901" y="603.8" width="28" height="29.2" rx="2" fill="#1a7f37"/>
-<text x="915" y="598.8" text-anchor="middle" class="value">21.17</text>
-<rect x="936" y="612.9" width="28" height="20.1" rx="2" fill="#bf8700"/>
-<text x="950" y="607.9" text-anchor="middle" class="value">14.56</text>
+<text x="915" y="598.8" text-anchor="middle" class="value">21.12</text>
+<rect x="936" y="612.6" width="28" height="20.4" rx="2" fill="#bf8700"/>
+<text x="950" y="607.6" text-anchor="middle" class="value">14.82</text>
 <rect x="971" y="588.7" width="28" height="44.3" rx="2" fill="#cf222e"/>
 <text x="985" y="583.7" text-anchor="middle" class="value">32.08</text>
-<rect x="1006" y="539.6" width="28" height="93.4" rx="2" fill="#8250df"/>
-<text x="1020" y="534.6" text-anchor="middle" class="value">67.67</text>
+<rect x="1006" y="537.2" width="28" height="95.8" rx="2" fill="#8250df"/>
+<text x="1020" y="532.2" text-anchor="middle" class="value">69.43</text>
   <line x1="380" y1="478" x2="380" y2="650" class="grid"/>
   <line x1="760" y1="478" x2="760" y2="650" class="grid"/>
 </svg>

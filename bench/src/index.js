@@ -4,7 +4,7 @@ const { Bench } = require("tinybench");
 const MarkdownIt = require("markdown-it");
 const showdown = require("showdown");
 const { marked } = require("marked");
-const { Peisar } = require("peisar");
+const { peisar } = require("peisar");
 const { writeBenchmarkSvg } = require("./benchmark-svg");
 
 const BASE_MARKDOWN = `# Benchmark document
@@ -54,7 +54,7 @@ const renderers = [
   {
     name: "Peisar",
     render(markdown) {
-      return new Peisar(markdown, { fragment: true }).html;
+      return new peisar.Peisar(markdown, { fragment: true }).html;
     },
   },
   {

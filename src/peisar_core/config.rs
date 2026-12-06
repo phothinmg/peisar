@@ -28,6 +28,9 @@ pub struct RenderOptions {
     /// Optional inline CSS to inject in a `<style>` tag in the head.
     /// Default: `None`.
     pub style: Option<String>,
+    /// Generate slug IDs for headings (`h1` through `h6`) that do not already
+    /// have an explicit ID.  Default: `false`.
+    pub heading_ids: bool,
 }
 #[cfg_attr(feature = "npm", napi(namespace = "peisar"))]
 impl Default for RenderOptions {
@@ -39,6 +42,7 @@ impl Default for RenderOptions {
             title: None,
             body_class: None,
             style: None,
+            heading_ids: false,
         }
     }
 }
@@ -69,6 +73,7 @@ impl From<bool> for RenderOptions {
 /// | `fragment` | `false` (full document) |
 /// | `charset`  | `true`      |
 /// | `viewport` | `true`      |
+/// | `heading_ids` | `false` |
 /// | `file_name`, `title`, `body_class`, `style` | `null` |
 #[cfg_attr(feature = "npm", napi(object, namespace = "peisar"))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -101,6 +106,9 @@ pub struct PeisarOptions {
     /// Optional inline CSS to inject in a `<style>` tag in the head.
     /// Default: `None`.
     pub style: Option<String>,
+    /// Generate slug IDs for headings (`h1` through `h6`) that do not already
+    /// have an explicit ID.  Default: `false`.
+    pub heading_ids: Option<bool>,
 }
 #[cfg_attr(feature = "npm", napi(namespace = "peisar"))]
 impl Default for PeisarOptions {
@@ -115,6 +123,7 @@ impl Default for PeisarOptions {
             title: None,
             body_class: None,
             style: None,
+            heading_ids: Some(false),
         }
     }
 }
@@ -145,6 +154,7 @@ pub fn get_options(options: Option<PeisarOptions>) -> GetOptions {
         title: opts.title,
         body_class: opts.body_class,
         style: opts.style,
+        heading_ids: opts.heading_ids.unwrap_or(false),
     };
     GetOptions {
         ast_opts,
@@ -168,6 +178,7 @@ mod tests {
             title: None,
             body_class: None,
             style: None,
+            heading_ids: None,
         };
 
         let resolved = get_options(Some(options));
@@ -177,6 +188,7 @@ mod tests {
         assert!(resolved.render_opts.fragment);
         assert!(resolved.render_opts.charset);
         assert!(resolved.render_opts.viewport);
+        assert!(!resolved.render_opts.heading_ids);
     }
 
     #[test]
@@ -194,6 +206,7 @@ mod tests {
         assert_eq!(resolved.render_opts.title, None);
         assert_eq!(resolved.render_opts.body_class, None);
         assert_eq!(resolved.render_opts.style, None);
+        assert!(!resolved.render_opts.heading_ids);
     }
 
     #[test]
@@ -208,6 +221,7 @@ mod tests {
             title: Some("T".into()),
             body_class: Some("body".into()),
             style: Some("s".into()),
+            heading_ids: Some(true),
         }));
 
         assert!(!resolved.ast_opts.gfm);
@@ -219,5 +233,6 @@ mod tests {
         assert_eq!(resolved.render_opts.title.as_deref(), Some("T"));
         assert_eq!(resolved.render_opts.body_class.as_deref(), Some("body"));
         assert_eq!(resolved.render_opts.style.as_deref(), Some("s"));
+        assert!(resolved.render_opts.heading_ids);
     }
 }

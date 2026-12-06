@@ -3,6 +3,7 @@ use crate::ast::tokens::{
     Attributes, Block, EmphasisLevel, Inline, ListItem, PeisarDocument, Table as AstTable,
     TableCellAlignment, TaskState,
 };
+use std::collections::HashMap;
 
 pub fn ast_to_html(doc: PeisarDocument, opts: Option<RenderOptions>) -> String {
     let mut r = AstToHtml::new(opts);
@@ -15,6 +16,7 @@ pub struct AstToHtml {
     /// When `true`, inline text is HTML-escaped.
     escape: bool,
     opts: RenderOptions,
+    heading_id_counts: HashMap<String, usize>,
 }
 
 impl AstToHtml {
@@ -31,6 +33,7 @@ impl AstToHtml {
             out: String::new(),
             escape: true,
             opts: options,
+            heading_id_counts: HashMap::new(),
         }
     }
     /// Consume the renderer and return the HTML string.
@@ -137,11 +140,19 @@ impl AstToHtml {
                 ..
             } => {
                 self.out.push_str(&format!("<h{}", level));
+                if self.opts.heading_ids && attrs.as_ref().and_then(|a| a.id.as_ref()).is_none() {
+                    if let Some(id) = self.next_heading_id(children) {
+                        self.out.push_str(" id=\"");
+                        self.out.push_str(&id);
+                        self.out.push('"');
+                    }
+                }
                 self.emit_attrs(attrs.as_ref());
                 self.out.push('>');
                 for inline in children {
                     self.render_inline(inline);
                 }
+
                 self.out.push_str(&format!("</h{}>\n", level));
             }
             Block::Paragraph {
@@ -338,6 +349,20 @@ impl AstToHtml {
         }
     }
 
+    fn next_heading_id(&mut self, children: &[Inline]) -> Option<String> {
+        let mut text = String::new();
+        append_heading_text(children, &mut text);
+        let base = heading_slug(&text)?;
+        let count = self.heading_id_counts.entry(base.clone()).or_default();
+        let id = if *count == 0 {
+            base
+        } else {
+            format!("{base}-{}", *count)
+        };
+        *count += 1;
+        Some(id)
+    }
+
     // -----------------------------------------------------------------------
     // Inlines
     // -----------------------------------------------------------------------
@@ -511,6 +536,51 @@ fn encode_url(url: &str) -> String {
     encoded
 }
 
+fn append_heading_text(inlines: &[Inline], text: &mut String) {
+    for inline in inlines {
+        match inline {
+            Inline::Text { value, .. } => text.push_str(value),
+            Inline::Emphasis { children, .. } | Inline::Strikethrough { children, .. } => {
+                append_heading_text(children, text)
+            }
+            Inline::Code { code, .. } => text.push_str(code),
+            Inline::HtmlInline { html, .. } => {
+                let mut in_tag = false;
+                for ch in html.chars() {
+                    match ch {
+                        '<' => in_tag = true,
+                        '>' => in_tag = false,
+                        _ if !in_tag => text.push(ch),
+                        _ => {}
+                    }
+                }
+            }
+            Inline::HardBreak { .. } | Inline::SoftBreak { .. } => text.push(' '),
+            Inline::Image { alt, .. } => text.push_str(alt),
+            Inline::Link { text: label, .. } | Inline::LinkReference { text: label, .. } => {
+                append_heading_text(label, text)
+            }
+        }
+    }
+}
+
+fn heading_slug(text: &str) -> Option<String> {
+    let mut slug = String::new();
+    let mut separator_pending = false;
+    for ch in text.trim().to_lowercase().chars() {
+        if ch.is_alphanumeric() {
+            if separator_pending && !slug.is_empty() {
+                slug.push('-');
+            }
+            slug.push(ch);
+            separator_pending = false;
+        } else if ch.is_whitespace() || ch == '-' {
+            separator_pending = !slug.is_empty();
+        }
+    }
+    (!slug.is_empty()).then_some(slug)
+}
+
 #[cfg(test)]
 mod tests {
     use super::{RenderOptions, ast_to_html};
@@ -672,6 +742,32 @@ mod tests {
     fn kramdown_attributes_are_emitted() {
         let html = frag("# Title\n{: #hero .card}\n");
         assert_eq!(html, "<h1 id=\"hero\" class=\"card\">Title</h1>\n");
+    }
+
+    #[test]
+    fn heading_ids_are_optional_and_cover_all_heading_levels() {
+        let markdown = "# Hello, **world**!\n\
+## Hello, **world**!\n\
+### `code` & stuff\n\
+#### Explicit\n\
+{: #custom}\n\
+##### Five\n\
+###### Six\n";
+        let doc = PeisarDocument::parse(markdown, &AstOptions::default(), None);
+        let html = ast_to_html(
+            doc,
+            Some(RenderOptions {
+                heading_ids: true,
+                ..RenderOptions::default()
+            }),
+        );
+
+        assert!(html.contains("<h1 id=\"hello-world\">"));
+        assert!(html.contains("<h2 id=\"hello-world-1\">"));
+        assert!(html.contains("<h3 id=\"code-stuff\">"));
+        assert!(html.contains("<h4 id=\"custom\">"));
+        assert!(html.contains("<h5 id=\"five\">"));
+        assert!(html.contains("<h6 id=\"six\">"));
     }
 
     #[test]

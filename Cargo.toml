@@ -1,6 +1,6 @@
 [package]
 name = "peisar"
-version = "2.2.0"
+version = "2.2.1"
 edition = "2024"
 rust-version = "1.88"
 license = "Apache-2.0"
@@ -48,3 +48,7 @@ path = "spec-tests/rust/gfm.rs"
 [[test]]
 name = "plugins"
 path = "spec-tests/rust/plugins.rs"
+
+[[test]]
+name = "heading_id"
+path = "spec-tests/rust/heading_id.rs"
