@@ -139,15 +139,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d45ed4d99334da2a2f221504e8ffc8ad09baf2a452b154465a976bfde697b004"
 
 [[package]]
-name = "htoo"
-version = "0.1.0"
-source = "git+https://github.com/phothinmg/htoo#4c6022de3ad88a208747608ece1351bec27a02da"
-dependencies = [
- "html-escape",
- "serde",
-]
-
-[[package]]
 name = "indexmap"
 version = "2.14.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -288,7 +279,6 @@ name = "peisar"
 version = "2.2.1"
 dependencies = [
  "html-escape",
- "htoo",
  "napi",
  "napi-build",
  "napi-derive",
