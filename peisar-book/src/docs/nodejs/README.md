@@ -34,6 +34,9 @@ The `renderHtml` hook runs after built-in rendering and visitor callbacks.
 Use it to add a full-document wrapper or pass the output to an explicitly
 chosen HTML sanitizer. Peisar does not sanitize HTML automatically.
 
+See [Creating Peisar plugins](../../plugins/README.md) for examples covering
+all five hooks.
+
 See the [parser hooks skill](../../../../skills/peisar-parser-hooks/SKILL.md),
 [AST visitors skill](../../../../skills/peisar-ast-visitors/SKILL.md), and
 [API reference](./apis.md) for callback shapes and examples.

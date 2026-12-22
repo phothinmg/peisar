@@ -10,7 +10,7 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/phothinmg/peisar"
+    "url": "git+https://github.com/phothinmg/peisar.git"
   },
   "files": [
     "README.md",

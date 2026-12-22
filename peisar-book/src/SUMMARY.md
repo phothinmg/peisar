@@ -21,6 +21,7 @@
 
 # Plugins
 
+- [Creating Peisar plugins](plugins/README.md)
 - [Vite Plugin Peisar](plugins/vite.md)
 
 # Reference

@@ -13,6 +13,7 @@ they can be updated between npm and crates.io releases.
 - [Next.js](./nodejs/nextjs.md)
 - [Vite](./nodejs/vite.md)
 - [Node.js API reference](./nodejs/apis.md)
+- [Creating Peisar plugins](../plugins/README.md)
 
 ### Browser
 

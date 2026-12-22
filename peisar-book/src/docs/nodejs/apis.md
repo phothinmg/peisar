@@ -99,4 +99,5 @@ visitors are applied before `ast` is returned or HTML is rendered.
 JavaScript AST node `type` values use PascalCase, for example `Heading`,
 `Paragraph`, `Text`, and `Link`. See the [parser hooks skill](../../../../skills/peisar-parser-hooks/SKILL.md)
 and [AST visitors skill](../../../../skills/peisar-ast-visitors/SKILL.md) for
-working examples.
+working examples, or the [full plugin guide](../../plugins/README.md) for
+end-to-end examples.
