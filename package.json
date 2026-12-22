@@ -1,6 +1,6 @@
 {
   "name": "peisar",
-  "version": "2.2.1",
+  "version": "2.2.2",
   "gitHead": "fefe667d38f40eef5ba2b33df555d0ada4a9971b",
   "description": "A practical Markdown parser engineered in Rust",
   "keywords": [
@@ -55,10 +55,10 @@
     "dev": "mdbook serve peisar-book"
   },
   "devDependencies": {
-    "@emnapi/core": "^2.0.0-alpha.5",
-    "@emnapi/runtime": "^2.0.0-alpha.5",
-    "@napi-rs/cli": "^3.9.1",
-    "emnapi": "^2.0.0-alpha.5",
+    "@emnapi/core": "^1.11.3",
+    "@emnapi/runtime": "^1.11.3",
+    "@napi-rs/cli": "^3.12.0",
+    "emnapi": "^1.11.3",
     "oxfmt": "^0.76.0",
     "oxlint": "^1.91.0"
   }
