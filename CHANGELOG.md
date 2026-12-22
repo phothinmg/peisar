@@ -5,19 +5,28 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.2.3] - Unreleased
 
 ### Breaking changes
 
 - Removed full-document HTML generation and the `fragment` option. Built-in
-  rendering now always returns an HTML fragment.
+  rendering now always returns an HTML fragment; use `renderHtml` to add a
+  document wrapper.
 - Removed Kramdown attribute parsing, the `kramdown` option, and Kramdown-only
   `attrs` fields from block AST nodes.
+- Removed frontmatter extraction from the Markdown API.
+- Removed WASI/WebAssembly package support from the Node.js distribution.
 
 ### Added
 
 - Added the `renderHtml` plugin hook, which transforms the rendered HTML after
   AST visitors and built-in HTML rendering.
+
+### Documentation
+
+- Added a plugin guide with Node.js and Rust examples for parser hooks, AST
+  visitors, and post-render HTML transforms.
+- Added `CITATION.cff` metadata for citing Peisar.
 
 ## [2.2.1] - 2026-12-06
 
