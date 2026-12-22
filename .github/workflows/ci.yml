@@ -47,8 +47,6 @@ jobs:
             target: x86_64-pc-windows-msvc
           - host: windows-latest
             target: aarch64-pc-windows-msvc
-          - host: ubuntu-latest
-            target: wasm32-wasip1-threads
 
     name: Build ${{ matrix.settings.target }}
     runs-on: ${{ matrix.settings.host }}

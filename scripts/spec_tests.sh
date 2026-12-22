@@ -9,6 +9,7 @@ is_valid=true
 
 TEST_DIR="__test__"
 COMMON_MARK_TEST="$TEST_DIR/common_mark.test.js"
+GFM_TEST="$TEST_DIR/gfm_spec.test.js"
 DES_DIR="$TEST_DIR/peisar-core"
 
 
@@ -23,6 +24,7 @@ npx napi build --platform --config-path napi.config.json --output-dir "$DES_DIR"
 # For Commonmark Spec
 cargo test --test common_mark
 # For GFM Spec
+cargo test --test gfm
 sleep 2
 # Testing NodeJS Surface
 # For Commonmark Spec
