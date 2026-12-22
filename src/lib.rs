@@ -1,69 +1,103 @@
-//! Markdown parsing and rendering with an extensible abstract syntax tree.
+//! Markdown parsing and HTML rendering for Rust applications.
 //!
-//! Parsing logic inspired by https://github.com/progsource/maddy
-//! (C++ Markdown to HTML header-only parser library)
+//! [`Mark`] is the convenient entry point for parsing a Markdown string,
+//! retrieving its AST, and rendering HTML. Parsing and rendering behavior can
+//! be customized with [`MarkOptions`].
 //!
-//! *********************************************************************************
-//! Copyright 2026 Pho Thin Maung
-//! Licensed under the Apache License, Version 2.0 (the "License"); you may not use
-//! this file except in compliance with the License. You may obtain a copy of the
-//! License at http://www.apache.org/licenses/LICENSE-2.0
+//! # Example
 //!
-//! THIS CODE IS PROVIDED ON AN *AS IS* BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-//! KIND, EITHER EXPRESS OR IMPLIED, INCLUDING WITHOUT LIMITATION ANY IMPLIED
-//! WARRANTIES OR CONDITIONS OF TITLE, FITNESS FOR A PARTICULAR PURPOSE,
-//! MERCHANTABILITY OR NON-INFRINGEMENT.
+//! ```
+//! use peisar::Mark;
 //!
-//! See the Apache Version 2.0 License for specific language governing permissions
-//! and limitations under the License.
-//! ***********************************************************************************
+//! let mut markdown = Mark::new("# Hello".to_string(), None);
+//! assert_eq!(markdown.html(), "<h1 id=\"hello\">Hello</h1>\n");
+//! ```
 
-mod peisar_core;
-use peisar_core::config;
-use peisar_core::html;
-// ---------------------------------------------------------------------------------------------
-pub mod toml;
-pub mod yaml;
-pub use config::PeisarOptions;
-pub use peisar_core::Peisar;
-pub use peisar_core::frontmatter::{Frontmatter, FrontmatterResult, FrontmatterType};
+pub mod ast;
+mod options;
+mod parsers;
+pub mod plugin;
+pub mod render;
 
-pub mod ast {
-    use super::peisar_core;
+use ast::{MarkAst, MarkDocument};
+use napi::bindgen_prelude::Env;
+use napi_derive::napi;
+pub use options::MarkOptions;
+use plugin::MarkPlugin;
+use render::{RenderCache, ast_to_html};
 
-    pub use peisar_core::PeisarAst;
-    pub use peisar_core::options::AstOptions;
-    pub use peisar_core::parsers::md_to_ast;
-    pub mod tokens {
-        pub use super::peisar_core::{
-            parsers::PeisarDocument,
-            tokens::{
-                Attributes,
-                token::{
-                    Block, EmphasisLevel, Inline, LinkReferenceDefinition, ListItem, Table,
-                    TableCell, TableCellAlignment, TableRow, TaskState,
-                },
-            },
-        };
-    }
-
-    pub mod span {
-        pub use super::peisar_core::tokens::span::{Position, Span};
-    }
-
-    pub mod parsers {
-        pub use super::peisar_core::parsers::{attrs, block, inline};
-    }
+/// A parsed Markdown document with methods to inspect its AST and render HTML.
+#[napi]
+pub struct Mark {
+    opts: MarkOptions,
+    mark_ast: ast::MarkAst,
+    render_cache: RenderCache,
 }
+#[napi]
+impl Mark {
+    /// Parse Markdown source using the supplied options, or their defaults.
+    ///
+    /// The default options enable GFM and Kramdown extensions, generate
+    /// heading IDs, and render an HTML fragment.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use peisar::Mark;
+    ///
+    /// let mut markdown = Mark::new("Hello".to_string(), None);
+    /// assert_eq!(markdown.html(), "<p>Hello</p>\n");
+    /// ```
+    #[napi(constructor)]
+    pub fn new(raw_md: String, options: Option<MarkOptions>) -> Self {
+        let opts = options.unwrap_or(MarkOptions::default());
+        let mark_ast = MarkAst::new(raw_md, Some(opts.clone()));
+        Self {
+            opts,
+            mark_ast,
+            render_cache: RenderCache::default(),
+        }
+    }
 
-pub mod render {
-    pub use super::config::RenderOptions;
-    pub use super::html::{AstToHtml, ast_to_html};
-}
+    /// Return a clone of the parsed document AST.
+    ///
+    /// Any registered plugins are applied before the AST is returned.
+    #[napi(getter)]
+    pub fn ast(&mut self) -> MarkDocument {
+        self.mark_ast.get_ast()
+    }
 
-pub mod plugin {
-    pub use super::peisar_core::{
-        BlockParseResult, InlineParseResult, InlineVisitorControl, PeisarPlugin, VisitorControl,
-        parsers::plugin::{BlockParserContext, InlineParserContext, ParserHooks, PluginFactory},
-    };
+    /// Register a plugin to customize parsing or mutate the AST.
+    ///
+    /// The plugin is applied the next time [`ast`](Self::ast) or
+    /// [`html`](Self::html) is called.
+    #[napi(js_name = "use")]
+    pub fn use_plugin(&mut self, env: Env, plugin: MarkPlugin) {
+        self.mark_ast.add_plugin(env, plugin);
+        self.render_cache.invalidate();
+    }
+
+    /// Enable or disable caching of rendered HTML.
+    ///
+    /// Caching is disabled by default. Disabling it clears any cached result.
+    #[napi]
+    pub fn set_html_cache_enabled(&mut self, enabled: bool) {
+        self.render_cache.set_enabled(enabled);
+    }
+
+    /// Render the parsed document as HTML.
+    ///
+    /// Output is an HTML fragment by default. Set
+    /// [`MarkOptions::fragment`] to `Some(false)` to request a complete HTML
+    /// document.
+    #[napi(getter)]
+    pub fn html(&mut self) -> String {
+        if let Some(html) = self.render_cache.get() {
+            return html;
+        }
+        let doc = self.ast();
+        let html = ast_to_html(doc, Some(self.opts.clone()));
+        self.render_cache.store(&html);
+        html
+    }
 }

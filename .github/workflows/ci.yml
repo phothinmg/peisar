@@ -76,42 +76,15 @@ jobs:
           version: 0.15.2
 
       - name: Build & package artifacts
-        run: |
-          MJS_FILE="peisar.wasi.mjs"
-          DTS_SOURCE="peisar.wasi.d.cts"
-          DTS_DES="peisar.wasi.d.mts"
+        run: npx napi build --release --platform --config-path napi.config.json --target ${{ matrix.settings.target }} ${{ matrix.settings.flags }}
 
-          npx napi build --release --platform --features npm --js index.cjs --config-path napi.config.json --target ${{ matrix.settings.target }} ${{ matrix.settings.flags }}
-
-          if [[ "${{ matrix.settings.target }}" == "wasm32-wasip1-threads" ]]; then
-
-          cat << 'EOF' > "$MJS_FILE"
-          // Generated form ci.yml
-          import { createRequire } from "module";
-          const require = createRequire(import.meta.url);
-          const nativeBinding = require("./peisar.wasi.cjs");
-
-          export const peisar = nativeBinding.peisar
-          export const toml = nativeBinding.toml
-          export const yaml = nativeBinding.yaml
-          EOF
-
-          fi
 
       # Upload artifact step in build job to include the generated WASM JavaScript files
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
           name: peisar-${{ matrix.settings.target }}
-          path: |
-            ${{ env.APP_NAME }}.*.node
-            ${{ env.APP_NAME }}.*.wasm
-            ${{ env.APP_NAME }}.wasi.cjs
-            ${{ env.APP_NAME }}.wasi.d.cts
-            ${{ env.APP_NAME }}.wasi.mjs
-            ${{ env.APP_NAME }}.wasi-browser.js
-            wasi-worker.mjs
-            wasi-worker-browser.mjs
+          path: ${{ env.APP_NAME }}.*.node
           if-no-files-found: error
 
   # ── Publish
@@ -135,29 +108,9 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
-          cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            peisar_browser/package-lock.json
 
       - name: Install dependencies
         run: npm ci
-
-      - name: Install browser dependencies
-        run: npm ci
-        working-directory: peisar_browser
-
-      - name: Build browser bundle
-        run: npm run build
-        working-directory: peisar_browser
-
-      # Upload the TypeScript browser bundle as a separate release asset.
-      - name: Upload browser bundle to GitHub Release
-        run: gh release upload "$GITHUB_REF_NAME" browser/peisar.js --clobber
-        env:
-          GH_TOKEN: ${{ github.token }}
-
       # 2. Generate JS binding (index.js) and type declarations (index.d.ts)
       #    for the root package — these are needed at publish time but are
       #    not uploaded as build artifacts (only *.node files are).
@@ -172,24 +125,11 @@ jobs:
 
       # 4. Generate target platform package directories under /npm
       - name: Scaffolding platform package dirs
-        run: |
-          npx napi create-npm-dirs --config-path napi.config.json
-          node -e "
-            const fs = require('fs');
-            const pkgPath = './npm/wasm32-wasi/package.json';
-            const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
-            pkg.module = 'peisar.wasi.mjs';
-            pkg.files = Array.from(
-              new Set([...(pkg.files || []), 'peisar.wasi.mjs']),
-            );
-            fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2));
-          "
+        run: npx napi create-npm-dirs --config-path napi.config.json
 
       # 5. Move binaries from artifacts folder into target /npm dirs
       - name: Distribute build artifacts to npm dirs
-        run: |
-          npx napi artifacts --config-path napi.config.json
-          cp artifacts/peisar-wasm32-wasip1-threads/peisar.wasi.mjs npm/wasm32-wasi/
+        run: npx napi artifacts --config-path napi.config.json
 
       # 5a. Ensure package.json version matches the release tag so we never
       #     accidentally publish a stale version from a mistagged commit.

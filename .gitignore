@@ -17,3 +17,6 @@ a.js
 
 .venv
 .note
+
+/__test__/peisar-core
+/s

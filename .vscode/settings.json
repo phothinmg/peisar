@@ -23,6 +23,7 @@
     "libuv",
     "Maung",
     "mdbook",
+    "msvc",
     "multibyte",
     "NAPI",
     "noframes",

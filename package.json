@@ -17,30 +17,13 @@
     "CHANGELOG.md",
     "SECURITY.md",
     "LICENSE",
-    "index.cjs",
-    "index.mjs",
+    "index.js",
     "index.d.ts",
     "package.json",
-    "browser",
     "peisar.svg"
   ],
-  "type": "module",
-  "main": "index.cjs",
-  "module": "index.mjs",
-  "browser": "browser/peisar.js",
+  "main": "index.js",
   "types": "index.d.ts",
-  "exports": {
-    ".": {
-      "require": {
-        "default": "./index.cjs",
-        "types": "./index.d.ts"
-      },
-      "import": {
-        "default": "./index.mjs",
-        "types": "./index.d.ts"
-      }
-    }
-  },
   "publishConfig": {
     "access": "public"
   },

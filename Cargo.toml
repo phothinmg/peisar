@@ -7,15 +7,17 @@ license = "Apache-2.0"
 repository = "https://github.com/phothinmg/peisar"
 readme = "README.md"
 description = "A practical Markdown parser engineered in Rust"
+publish = false
 
 
 [dependencies]
 serde = { version = "1.0.229", features = ["derive"] }
-napi = { version = "3", optional = true }
-napi-derive = { version = "3", optional = true }
-serde_json = "1"
-noyalib = "0.0.58"
+napi = "3"
+napi-derive = "3"
 html-escape = "0.3.1"
+
+[dev-dependencies]
+serde_json = "1"
 
 [build-dependencies]
 napi-build = "2"
@@ -27,28 +29,14 @@ path = "src/lib.rs"
 crate-type = ["rlib", "cdylib"]
 
 
-[features]
-default = []
-npm = ["dep:napi", "dep:napi-derive", "napi/serde-json"]
 
-# How to create Rust plugin
-[[example]]
-name = "plugin"
-path = "examples/rust/plugin.rs"
 
 # Tests
 [[test]]
 name = "common_mark"
-path = "spec-tests/rust/common_mark.rs"
+path = "tests/common_mark.rs"
 
 [[test]]
 name = "gfm"
-path = "spec-tests/rust/gfm.rs"
+path = "tests/gfm_spec.rs"
 
-[[test]]
-name = "plugins"
-path = "spec-tests/rust/plugins.rs"
-
-[[test]]
-name = "heading_id"
-path = "spec-tests/rust/heading_id.rs"

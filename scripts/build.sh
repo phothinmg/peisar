@@ -11,31 +11,11 @@ BINARY_FILE="peisar.linux-x64-gnu.node"
 sleep 3
 
 # 2. Build to build dir
-npx napi build --platform --features npm --js index.cjs --config-path napi.config.json
+npx napi build --platform --config-path napi.config.json
 
-# 3. Write index.mjs to build dir
-cat << 'EOF' > "$MJS_FILE"
-// Generated form ci.yml
-import { createRequire } from "module";
-const require = createRequire(import.meta.url);
-const nativeBinding = require("./index.cjs");
 
-export const peisar = nativeBinding.peisar
-export const toml = nativeBinding.toml
-export const yaml = nativeBinding.yaml
-EOF
-
-# 3.1 Lint and format output JS files
-
-# 3.1.1 Lint JS files
-
-npx oxlint index.cjs
-npx oxlint index.mjs
-
-# 3.1.2 Format JS files
-
-npx oxfmt --write index.cjs
-npx oxfmt --write index.mjs
+npx oxlint index.js
+npx oxfmt --write index.js
 npx oxfmt --write index.d.ts
 
 # 4. Remove binary and .d.ts
