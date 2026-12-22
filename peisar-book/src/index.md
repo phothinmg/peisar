@@ -1,13 +1,12 @@
 # Introduction
 
-**Peisar** is a high-performance Markdown parser and renderer engineered in Rust, providing native support for CommonMark, GitHub Flavored Markdown (GFM), Kramdown block attributes, and multi-format frontmatter extraction. Designed with a Rust-first core architecture, Peisar exposes its functionality natively to Rust applications via crates.io and to JavaScript/TypeScript environments through Node.js N-API bindings and WASM targets.
+**Peisar** is a Markdown parser and HTML renderer engineered in Rust, with a Node.js API exposed through N-API. It targets CommonMark and GitHub Flavored Markdown (GFM), and offers extension hooks for parsing, AST visitors, and post-render HTML transforms.
 
 - CommonMark blocks and inlines, including HTML and reference links
 - GFM tables, strikethrough, task lists, and autolinks
-- Kramdown block attributes such as `{:#intro .lead key="value"}`
-- YAML, TOML, and JSON frontmatter extraction (raw content, not deserialized)
-- AST visitors and parser hooks through `document.use()`
-- Native Node.js addon and Rust library surfaces
+- HTML fragment output, optional heading IDs, and file-name metadata
+- Parser hooks, AST visitors, and post-render HTML hooks through `document.use()`
+- Native Node.js addon with a Rust implementation
 
 ## Get started
 

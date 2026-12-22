@@ -1,4 +1,22 @@
-//! Markdown parsing and HTML rendering for Rust applications.
+//! Markdown parsing and rendering with an extensible abstract syntax tree.
+//!
+//! Parsing logic inspired by https://github.com/progsource/maddy
+//! (C++ Markdown to HTML header-only parser library)
+//!
+//! *********************************************************************************
+//! Copyright 2026 Pho Thin Maung
+//! Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+//! this file except in compliance with the License. You may obtain a copy of the
+//! License at http://www.apache.org/licenses/LICENSE-2.0
+//!
+//! THIS CODE IS PROVIDED ON AN *AS IS* BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+//! KIND, EITHER EXPRESS OR IMPLIED, INCLUDING WITHOUT LIMITATION ANY IMPLIED
+//! WARRANTIES OR CONDITIONS OF TITLE, FITNESS FOR A PARTICULAR PURPOSE,
+//! MERCHANTABILITY OR NON-INFRINGEMENT.
+//!
+//! See the Apache Version 2.0 License for specific language governing permissions
+//! and limitations under the License.
+//! ***********************************************************************************
 //!
 //! [`Mark`] is the convenient entry point for parsing a Markdown string,
 //! retrieving its AST, and rendering HTML. Parsing and rendering behavior can
@@ -37,8 +55,8 @@ pub struct Mark {
 impl Mark {
     /// Parse Markdown source using the supplied options, or their defaults.
     ///
-    /// The default options enable GFM and Kramdown extensions, generate
-    /// heading IDs, and render an HTML fragment.
+    /// The default options enable GFM, generate heading IDs, and render an
+    /// HTML fragment.
     ///
     /// # Example
     ///
@@ -87,9 +105,8 @@ impl Mark {
 
     /// Render the parsed document as HTML.
     ///
-    /// Output is an HTML fragment by default. Set
-    /// [`MarkOptions::fragment`] to `Some(false)` to request a complete HTML
-    /// document.
+    /// Output is always an HTML fragment. Use a `renderHtml` plugin hook to
+    /// transform it into a complete HTML document if needed.
     #[napi(getter)]
     pub fn html(&mut self) -> String {
         if let Some(html) = self.render_cache.get() {
@@ -97,6 +114,7 @@ impl Mark {
         }
         let doc = self.ast();
         let html = ast_to_html(doc, Some(self.opts.clone()));
+        let html = self.mark_ast.apply_html_hooks(html);
         self.render_cache.store(&html);
         html
     }

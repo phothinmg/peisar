@@ -1,7 +1,7 @@
 # Quick Start
 
-Peisar parses a Markdown string and exposes its abstract syntax tree (AST),
-rendered HTML, and frontmatter. Choose the [Node.js](#nodejs) or
+Peisar parses a Markdown string and exposes its abstract syntax tree (AST)
+and rendered HTML. Choose the [Node.js](#nodejs) or
 [Rust](#rust) example to get started.
 
 ## Node.js
@@ -15,18 +15,18 @@ npm install peisar
 Parse and render a Markdown document:
 
 ```js
-import { peisar } from "peisar";
+import { Mark } from "peisar";
 
-const document = new peisar.Peisar("# Hello **world**", { fragment: true });
+const document = new Mark("# Hello **world**");
 
 console.log(document.html);
 // <h1>Hello <strong>world</strong></h1>
 console.log(document.ast);
 ```
 
-`fragment: true` returns only the rendered content. Without it, Peisar
-generates a complete HTML document. See the [Node.js overview](docs/nodejs/README.md)
-for frontmatter and plugin examples.
+Peisar always returns an HTML fragment. Use `renderHtml` in a plugin to add
+a document wrapper or transform the output. See the
+[Node.js overview](docs/nodejs/README.md) for plugin examples.
 
 ## Rust
 
@@ -40,12 +40,12 @@ peisar = "2.2.0"
 Then parse and render Markdown:
 
 ```rust
-use peisar::{Peisar, PeisarOptions};
+use peisar::{Mark, MarkOptions};
 
-let mut document = Peisar::new(
+let mut document = Mark::new(
     "# Hello **world**\n".into(),
-    Some(PeisarOptions {
-        fragment: Some(true),
+    Some(MarkOptions {
+        heading_ids: Some(false),
         ..Default::default()
     }),
 );
@@ -54,7 +54,7 @@ println!("{}", document.html());
 ```
 
 See the [Rust overview](docs/rust/README.md) for lower-level AST access and
-frontmatter.
+plugin hooks.
 
 ## Next steps
 

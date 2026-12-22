@@ -5,18 +5,19 @@ description: Transform Peisar's parsed Markdown AST in Node.js or Rust. Use when
 
 # Peisar AST Visitors
 
-Visitors transform existing AST nodes after parsing. They cannot recognize new
-syntax; use the parser-hook API for that.
+Visitors transform AST nodes after parsing. They cannot recognize new syntax;
+use `parseBlock` or `parseInline` hooks for that. HTML output transformations
+belong in the later `renderHtml` stage.
 
 ## Node.js
 
-Register a visitor with `use()` on the `Peisar` instance. Both callbacks
-receive a **one-item tuple**, not a node directly.
+Register a visitor with `use()` on a `Mark` instance. Visitor callbacks
+receive a one-item tuple:
 
 ```js
-const { peisar } = require("peisar");
+import { Mark } from "peisar";
 
-const document = new peisar.Peisar("# Hello", { fragment: true });
+const document = new Mark("# Hello", { headingIds: false });
 document.use({
   visitBlock([block]) {
     if (block.type === "Heading") {
@@ -31,57 +32,32 @@ console.log(document.html); // <h2>Hello</h2>\n
 
 `visitBlock` and `visitInline` may return these optional camel-case fields:
 
-| Field                   | Effect                               |
-| ----------------------- | ------------------------------------ |
-| `recurse: true`         | Keep the node and visit its children |
-| `replaceWith: [nodes]`  | Replace the current node             |
-| `remove: true`          | Remove the current node              |
-| `insertBefore: [nodes]` | Insert siblings before it            |
-| `insertAfter: [nodes]`  | Insert siblings after it             |
+| Field | Effect |
+| --- | --- |
+| `recurse: true` | Keep the node and visit its children |
+| `replaceWith: [nodes]` | Replace the current node |
+| `remove: true` | Remove the current node |
+| `insertBefore: [nodes]` | Insert siblings before it |
+| `insertAfter: [nodes]` | Insert siblings after it |
 
-An omitted return value keeps the node but does not recurse. `recurse`
-defaults to `false` — return `{ recurse: true }` (JS) or use
-`VisitControl::keep_and_recurse()` (Rust) to visit children. Callbacks may
-also mutate the supplied node. Traversal is pre-order, and replacement nodes
-are not re-visited. If `visitBlock` is omitted, block traversal recurses
-automatically so an inline-only visitor can reach inline nodes. Visitors run
-when `ast`, `html`, or `frontmatter` is first accessed after registration;
-registering another plugin applies the updated plugin set on the next access.
+An omitted return value keeps the node but does not recurse. `recurse` defaults
+to `false`; return `{ recurse: true }` to visit children. Traversal is
+pre-order, and replacement nodes are not visited again. If `visitBlock` is
+omitted, block traversal recurses automatically, allowing an inline-only
+visitor to reach nested inline nodes.
 
-Node `type` values are PascalCase in the `ast` object: block nodes include
-`Heading`, `Paragraph`, `CodeBlock`, `BlockQuote`, `List`, `Table`,
-`ThematicBreak`, `HtmlBlock`, `LinkReferenceDefinition`, and `Comment`;
-inline nodes include `Text`, `Emphasis`, `Code`, `HtmlInline`,
-`Strikethrough`, `HardBreak`, `SoftBreak`, `Image`, `Link`, and
-`LinkReference`.
+Visitors are applied before `ast` is returned or HTML is rendered. Registering
+another plugin applies the updated plugin set on the next access. Node `type`
+values are PascalCase, including `Heading`, `Paragraph`, `Text`, and `Link`.
 
 ## Rust
 
-No Cargo features are required for Rust plugins. Register a `PeisarPlugin`
-with `Peisar::use_plugin()` or `PeisarAst::add_plugin()`. AST node types are
-available under `peisar::ast::tokens`.
+`peisar::plugin::PluginFactory` provides `visit_block` and `visit_inline`.
+Apply a visitor directly to a parsed document with
+`visit_document_mut(&mut document, &mut visitor)` from the plugin module.
+`VisitControl` and `InlineVisitControl` support insertion, replacement,
+removal, and child recursion.
 
-```rust
-use peisar::ast::tokens::Block;
-use peisar::plugin::{PeisarPlugin, VisitorControl};
-use peisar::Peisar;
-
-let mut document = Peisar::new("# Hello\n".into(), None);
-document.use_plugin(PeisarPlugin {
-    visit_block: Some(Box::new(|mut block| {
-        if let Block::Heading { level, .. } = &mut block {
-            *level = (*level + 1).min(6);
-        }
-        Some(VisitorControl {
-            recurse: Some(true),
-            ..Default::default()
-        })
-    })),
-    ..Default::default()
-});
-assert!(document.html().contains("<h2>Hello</h2>"));
-```
-
-`VisitorControl` supports `insert_before`, `insert_after`, `replace_with`,
-`remove`, and `recurse`. See the [Rust API reference](../../peisar-book/src/docs/rust/apis.md)
-and [Rust plugin example](../../examples/rust/plugin.rs) for more details.
+See the [Node.js API reference](../../peisar-book/src/docs/nodejs/apis.md)
+and [Rust API reference](../../peisar-book/src/docs/rust/apis.md) for API
+details.

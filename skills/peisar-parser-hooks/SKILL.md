@@ -1,26 +1,29 @@
 ---
 name: peisar-parser-hooks
-description: Extend Peisar with custom block or inline syntax during parsing in Node.js or Rust. Use for directives, wikilinks, mentions, and syntax that visitors cannot recognize after parsing.
+description: Extend Peisar with custom block or inline syntax during parsing in Node.js or Rust, or transform rendered HTML with a post-render hook.
 ---
 
-# Peisar Custom Parser Hooks
+# Peisar Plugin Hooks
 
-Parser hooks run before the built-in parser at every candidate block or inline
-position. Hooks run in registration order; the first one that returns a result
-wins. Return `undefined` in Node.js or `None` in Rust to decline.
+Peisar has three sequential plugin stages:
 
-Use hooks for new or overridden syntax. Use visitors only for transformations
-of nodes that the parser has already produced.
+1. `parseBlock` and `parseInline` run before the built-in parsers. Use them
+   for new syntax such as directives, wikilinks, or mentions.
+2. `visitBlock` and `visitInline` transform the parsed AST.
+3. `renderHtml` transforms the HTML string after the built-in renderer.
+
+Parser hooks run in registration order; the first result for a position wins.
+Return `undefined` in JavaScript or `None` in Rust to decline.
 
 ## Node.js
 
-Register a plain object with `document.use()`. Parser callbacks receive a
-one-item tuple; visitor callbacks may also be included in the same plugin.
+Register a plain plugin object using `document.use()`. Each callback receives
+a one-item tuple.
 
 ```js
-const { peisar } = require("peisar");
+import { Mark } from "peisar";
 
-const document = new peisar.Peisar("See [[Some Page]].", { fragment: true });
+const document = new Mark("See [[Some Page]].");
 const zero = { line: 0, column: 0, offset: 0 };
 
 document.use({
@@ -36,67 +39,46 @@ document.use({
           { type: "Text", value: target, pos: { start: zero, end: zero } },
         ],
         url: `/wiki/${target.replaceAll(" ", "_")}`,
+        title: null,
         autolink: false,
         pos: { start: zero, end: zero },
       },
       consumed: close + 2,
     };
   },
+  renderHtml([html]) {
+    return `<!doctype html><html><body>${html}</body></html>`;
+  },
 });
 
-console.log(document.html); // <p>See <a href="/wiki/Some_Page">Some Page</a>.</p>\n
+console.log(document.html);
 ```
 
-Count `consumed` from the start of `rest`, including any opening delimiter:
-here `close` is the index of `]]` within `rest` _after_ `[[` was consumed by
-`slice(2)`, so `close + 2` counts the target plus `]]`. Over-consuming eats
-the text after the construct (e.g. a trailing period).
+`parseBlock([{ line, lineIndex, lines }])` returns `{ block, consumed }`.
+`parseInline([{ rest, index }])` returns `{ inline, consumed }`. Block
+consumption counts lines and must be at least one; inline consumption counts
+characters from the start of `rest` and must be positive. Returning no result
+declines the position.
 
-- `parseBlock([{ line, lineIndex, lines }])` returns `{ block, consumed }`.
-- `parseInline([{ rest, index }])` returns `{ inline, consumed }`.
-- A block hook consumes at least one line; `consumed: 0` is treated as one.
-- An inline result with zero or missing `consumed` is ignored; `consumed`
-  counts characters from the start of `rest`.
-- Returned nodes require a complete `pos` object. Use a zero placeholder:
-  Peisar replaces the span with the accurate span calculated from `consumed`.
-- A Kramdown attribute line after a hook-produced block is applied
-  automatically.
+Hook-produced nodes must have a complete `pos` object. Peisar replaces the
+returned node's root span with the span calculated from `consumed`. Avoid
+over-consuming: the count includes all consumed characters, including
+delimiters.
 
-Hook registration reparses the original source immediately. Register all
-hooks before depending on `ast`, `html`, or `frontmatter`. Nodes
-produced by an inline hook are re-scanned from their end position, so a hook
-can chain constructs back to back.
+Register parser hooks before depending on `ast` or `html`; registering a
+parser hook reparses the original source. Visitors run on the parsed AST
+before rendering. `renderHtml` hooks run after rendering, in plugin
+registration order, receiving the previous hook's output. Returning
+`undefined` leaves that output unchanged.
+
+Use `renderHtml` for wrappers or to integrate an HTML sanitizer. Peisar does
+not sanitize raw HTML automatically.
 
 ## Rust
 
-No Cargo features are required for Rust parser hooks. Register a
-`PeisarPlugin` with `Peisar::use_plugin()` or `PeisarAst::add_plugin()`.
-
-```rust
-use peisar::ast::tokens::Block;
-use peisar::plugin::{BlockParseResult, PeisarPlugin};
-use peisar::Peisar;
-
-let mut document = Peisar::new("# Hello\n\n!!!\n".into(), None);
-document.use_plugin(PeisarPlugin {
-    parse_block: Some(Box::new(|ctx| {
-        if ctx.line.trim() != "!!!" {
-            return None;
-        }
-        Some(BlockParseResult {
-            block: Some(Block::ThematicBreak {
-                pos: Default::default(),
-            }),
-            consumed: Some(1),
-        })
-    })),
-    ..Default::default()
-});
-assert!(document.html().contains("<hr />"));
-```
-
-Hooks run before built-in parsers; return `None` to decline. Block hooks
-consume at least one line; inline hooks return the node and the number of
-characters consumed from `rest`. See the
-[Rust API reference](../../peisar-book/src/docs/rust/apis.md) and
-[Rust plugin example](../../examples/rust/plugin.rs) for the current API.
+Implement `peisar::plugin::PluginFactory` for block/inline parser callbacks,
+AST visitors, or an HTML transform. Pass parser hooks to
+`peisar::ast::md_to_ast_with_hooks`; call `render_html` on the rendered string
+to apply the final-stage transform. The
+[Rust API reference](../../peisar-book/src/docs/rust/apis.md) describes the
+available contexts and controls.

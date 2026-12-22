@@ -12,7 +12,6 @@
 - [Overview](docs/nodejs/README.md)
 - [Next.js](docs/nodejs/nextjs.md)
 - [Vite](docs/nodejs/vite.md)
-- [WASM](docs/nodejs/wasm.md)
 - [Node.js API reference](docs/nodejs/apis.md)
 
 # Rust

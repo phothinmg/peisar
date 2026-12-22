@@ -12,7 +12,6 @@ they can be updated between npm and crates.io releases.
 - [Overview](./nodejs/README.md)
 - [Next.js](./nodejs/nextjs.md)
 - [Vite](./nodejs/vite.md)
-- [WASM environments](./nodejs/wasm.md)
 - [Node.js API reference](./nodejs/apis.md)
 
 ### Browser
@@ -26,10 +25,9 @@ they can be updated between npm and crates.io releases.
 
 ### Current API reference
 
-The API references cover the single-document parser, AST access, plugins, and
-the TOML/YAML utilities. The Node.js package exports `peisar`, `toml`, and
-`yaml` namespaces. Rust's public modules are available without Cargo feature
-flags; the `npm` feature is only needed to build the Node.js bindings:
+The API references cover the single-document parser, AST access, and plugins.
+The Node.js package exports `Mark`, `MarkAst`, and the related AST and plugin
+types:
 
 - [Node.js API](./nodejs/apis.md)
 - [Rust API](./rust/apis.md)

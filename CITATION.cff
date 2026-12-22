@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: >-
+  If you use Peisar in research, please cite this software using the metadata
+  in this file.
+title: "Peisar: A Rust Markdown Parser for CommonMark and GFM"
+type: software
+authors:
+  - family-names: Maung
+    given-names: Pho Thin
+repository-code: "https://github.com/phothinmg/peisar"
+url: "https://github.com/phothinmg/peisar"
+license: Apache-2.0
+abstract: >-
+  Peisar is a Markdown parser and HTML renderer implemented in Rust, with a
+  Node.js API exposed through N-API. It supports CommonMark and GitHub Flavored
+  Markdown and provides parser, AST visitor, and post-render HTML extension
+  hooks.
+keywords:
+  - Markdown
+  - CommonMark
+  - GitHub Flavored Markdown
+  - Rust
+  - Node.js

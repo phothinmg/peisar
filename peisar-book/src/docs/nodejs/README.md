@@ -1,97 +1,43 @@
 # Node.js usage
 
-Peisar's main Node.js package is the native addon published as `peisar`.
-Use it in Node.js servers, scripts, build tools, and frameworks that can load
-native `.node` binaries.
-
-This page is the Node.js overview. Use it as the entry point for framework,
-runtime, and API-specific guides.
-
-## At a glance
-
-- Package: `peisar`
-- Module surface: named `peisar`, `toml`, and `yaml` namespaces from
-  `require("peisar")` or `import ... from "peisar"`
-- Runtime requirement: see the `engines.node` field in the root
-  [package.json](https://github.com/phothinmg/peisar/blob/main/package.json)
-- Browser and WASI runtimes: see [WASM](./wasm.md)
-- Full API details: see [Node.js API reference](./apis.md)
-
-For browser-only runtimes or environments that cannot load native addons, use
-the WebAssembly package documented in [WASM](./wasm.md).
+Peisar provides a native Node.js addon backed by its Rust Markdown parser.
+Use it in Node.js applications, scripts, build tools, and server-side
+framework integrations.
 
 ## Install
 
 ```sh
-npm i peisar
+npm install peisar
 ```
 
 ## Basic usage
 
 ```js
-const { peisar } = require("peisar");
+import { Mark } from "peisar";
 
-const document = new peisar.Peisar(
-  `---
-title: Hello
----
-
-# Hello **world**`,
-  { fragment: true },
-);
-
+const document = new Mark("# Hello **world**");
 console.log(document.html);
-console.log(document.frontmatter);
+console.log(document.ast);
 ```
 
-## Current API structure
+The renderer returns an HTML fragment and generates heading IDs by default.
+Options are `gfm`, `headingIds`, and `fileName`; see the
+[API reference](./apis.md) for their defaults and details.
 
-The Node.js API in the `peisar` namespace currently centers around these
-classes and properties:
+## Plugin hooks
 
-| Export | Purpose |
-| --- | --- |
-| `peisar.Peisar` | Parse one Markdown document and read `ast`, `html`, or `frontmatter` |
-| `peisar.PeisarAst` | Parse a document and read its AST or frontmatter without rendering |
-| `toml.parseToml`, `toml.parseTomlAsync` | Parse TOML synchronously or asynchronously |
-| `yaml.yamlParser`, `yaml.loadYaml` | Parse YAML text or load a YAML file |
+Register a plugin using `document.use(plugin)`. Plugins can extend parsing,
+transform the AST, and transform final HTML through the hooks `parseBlock`,
+`parseInline`, `visitBlock`, `visitInline`, and `renderHtml`.
 
-The classes and API types are under the `peisar` namespace. Frontmatter is
-returned as `{ frontmatterType, raw }`. The type is `"Yaml"`,
-`"Toml"`, `"Json"`, or `"Empty"`; Peisar does not deserialize the raw content.
-See the [API reference](./apis.md) for the formats and shape.
+The `renderHtml` hook runs after built-in rendering and visitor callbacks.
+Use it to add a full-document wrapper or pass the output to an explicitly
+chosen HTML sanitizer. Peisar does not sanitize HTML automatically.
 
-Detailed signatures and option shapes are in the
-[Node.js API reference](./apis.md).
+See the [parser hooks skill](../../../../skills/peisar-parser-hooks/SKILL.md),
+[AST visitors skill](../../../../skills/peisar-ast-visitors/SKILL.md), and
+[API reference](./apis.md) for callback shapes and examples.
 
-## Preferred extension API
+## Framework integrations
 
-Use `document.use()` for Node.js integrations. A plugin may provide any
-combination of:
-
-- `visitBlock`
-- `visitInline`
-- `parseBlock`
-- `parseInline`
-
-```js
-const { peisar } = require("peisar");
-
-const document = new peisar.Peisar("# Hello", { fragment: true });
-
-document.use({
-  visitBlock([block]) {
-    if (block.type === "Heading") {
-      return { recurse: true };
-    }
-  },
-});
-```
-
-## Related guides
-
-- [Next.js](./nextjs.md)
-- [Vite](./vite.md)
-- [WASM environments](./wasm.md)
-- [Node.js API reference](./apis.md)
-- [Documentation hub](../README.md)
+See [Next.js](./nextjs.md) and [Vite](./vite.md) for integration guidance.

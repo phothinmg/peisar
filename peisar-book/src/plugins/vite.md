@@ -2,8 +2,8 @@
 
 Use [Peisar](https://github.com/phothinmg/peisar), a Rust-powered Markdown
 parser, to import Markdown files into a Vite application. Markdown imports
-include a React component and rendered HTML, and expose the source text and
-frontmatter as named exports.
+include a React component and rendered HTML, and expose the source text as a
+named export.
 
 ## Install
 
@@ -42,12 +42,11 @@ declarations for Vite and Markdown modules.
 Import a Markdown file as a React component:
 
 ```typescript
-import Guide, { frontmatter, html, raw } from "./guide.md";
+import Guide, { html, raw } from "./guide.md";
 
 export function Page() {
   return (
     <article>
-      <h1>{frontmatter.title}</h1>
       <Guide />
     </article>
   );
@@ -57,13 +56,11 @@ export function Page() {
 - The default export is a React component that renders the generated HTML.
 - `html` is the rendered HTML string.
 - `raw` is the original Markdown source.
-- `frontmatter` is an object parsed from YAML, TOML, or JSON frontmatter (or an
-  empty object if the document has none).
 
 Use the `?html` query to import the rendered HTML string as the default export:
 
 ```typescript
-import html, { frontmatter, raw } from "./guide.md?html";
+import html, { raw } from "./guide.md?html";
 ```
 
 Vite's asset query imports, such as `?raw` and `?url`, are left to Vite to
@@ -76,9 +73,8 @@ Pass an options object to `vitePluginPeisar(options)`:
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
 | `fileExtensions` | Array of supported extension literals | `.md`, `.markdown`, `.mdown`, `.mkdn`, `.mkd`, `.mdwn`, `.mkdown`, `.ron` | File extensions to transform. |
-| `plugins` | `peisar.PeisarPlugin[]` | `[]` | Peisar plugins to apply while rendering Markdown. |
+| `plugins` | `MarkPlugin[]` | `[]` | Peisar plugins to apply while rendering Markdown. |
 | `gfm` | `boolean` | `true` | Enable GitHub Flavored Markdown. |
-| `kramdown` | `boolean` | `true` | Enable Kramdown syntax. |
 | `wrapperClass` | `string` | — | Set a CSS class on the generated React component's wrapper element. |
 | `cache` | `boolean` | `true` | Enable the persistent render cache in Vite's cache directory. |
 

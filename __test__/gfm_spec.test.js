@@ -6,8 +6,6 @@ const path = require("path");
 
 const parseMarkdown = (input) => {
   const pei = new Mark("\n" + input, {
-    fragment: true,
-    kramdown: false,
     gfm: false,
   });
   return pei.html;

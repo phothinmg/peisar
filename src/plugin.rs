@@ -1,18 +1,19 @@
 //! Parser hooks and AST visitor interfaces for extending Markdown processing.
 //!
-//! Implement [`PluginFactory`] to add parsing rules or transform nodes, then
-//! register the plugin with [`crate::Mark::use_plugin`].
+//! Implement [`PluginFactory`] to add parsing rules, transform AST nodes, or
+//! modify rendered HTML, then register Node.js plugins with
+//! [`crate::Mark::use_plugin`].
 
-use crate::ast::{Block, Inline, MarkDocument, Table, attrs::Attributes, span::Span};
+use crate::ast::{Block, Inline, MarkDocument, Table, span::Span};
 use napi::bindgen_prelude::{Env, Function, FunctionRef};
 use napi_derive::napi;
 
 /// Unified plugin factory for the AST engine.
 ///
-/// One trait covers both extension phases — parsing hooks (`try_parse_block` /
-/// `try_parse_inline`) and visitor callbacks (`visit_block` / `visit_inline`).
-/// All methods have default no-op / declining implementations — implement
-/// only the callbacks a plugin needs.
+/// The trait covers parsing hooks (`try_parse_block` / `try_parse_inline`),
+/// visitor callbacks (`visit_block` / `visit_inline`), and the post-render
+/// `render_html` transform. All methods have default no-op / declining
+/// implementations — implement only the callbacks a plugin needs.
 pub trait PluginFactory {
     /// Try to parse a block starting at the current source line.
     ///
@@ -39,6 +40,12 @@ pub trait PluginFactory {
     fn visit_inline(&mut self, _inline: &mut Inline) -> InlineVisitControl {
         InlineVisitControl::default()
     }
+
+    /// Transform the rendered HTML after AST-to-HTML rendering.
+    fn render_html(&mut self, html: String) -> String {
+        html
+    }
+
     /// Whether this factory carries parse hooks (i.e. the host must
     /// re-parse the raw source for its effects to show).  Default `false`
     /// — the JS adapter overrides this when `parseBlock` / `parseInline`
@@ -391,84 +398,21 @@ impl<'a> ParserHooks<'a> {
 // Node finalization helpers
 // ---------------------------------------------------------------------------
 
-/// Overwrite a hook-returned block's source span (computed from the number
-/// of consumed lines) and apply a Kramdown `{:...}` attribute block if one
-/// follows the block in the source.
-pub(crate) fn finalize_hook_block(
-    block: Block,
-    pos: Span,
-    trailing_attrs: Option<Attributes>,
-) -> Block {
-    match block {
-        Block::Heading {
-            level,
-            children,
-            attrs,
-            ..
-        } => Block::Heading {
-            level,
-            children,
-            pos,
-            attrs: trailing_attrs.or(attrs),
-        },
-        Block::Paragraph {
-            children, attrs, ..
-        } => Block::Paragraph {
-            children,
-            pos,
-            attrs: trailing_attrs.or(attrs),
-        },
-        Block::CodeBlock {
-            lang, code, attrs, ..
-        } => Block::CodeBlock {
-            lang,
-            code,
-            pos,
-            attrs: trailing_attrs.or(attrs),
-        },
-        Block::BlockQuote {
-            children, attrs, ..
-        } => Block::BlockQuote {
-            children,
-            pos,
-            attrs: trailing_attrs.or(attrs),
-        },
-        Block::List {
-            ordered,
-            start,
-            tight,
-            items,
-            attrs,
-            ..
-        } => Block::List {
-            ordered,
-            start,
-            tight,
-            items,
-            pos,
-            attrs: trailing_attrs.or(attrs),
-        },
-        Block::ThematicBreak { .. } => Block::ThematicBreak { pos },
-        Block::HtmlBlock { html, attrs, .. } => Block::HtmlBlock {
-            html,
-            pos,
-            attrs: trailing_attrs.or(attrs),
-        },
-        Block::Table { table, attrs, .. } => Block::Table {
-            table,
-            pos,
-            attrs: trailing_attrs.or(attrs),
-        },
-        Block::LinkReferenceDefinition {
-            label, url, title, ..
-        } => Block::LinkReferenceDefinition {
-            label,
-            url,
-            title,
-            pos,
-        },
-        Block::Comment { value, .. } => Block::Comment { value, pos },
+/// Overwrite a hook-returned block's source span computed from consumed lines.
+pub(crate) fn finalize_hook_block(mut block: Block, pos: Span) -> Block {
+    match &mut block {
+        Block::Heading { pos: node_pos, .. }
+        | Block::Paragraph { pos: node_pos, .. }
+        | Block::CodeBlock { pos: node_pos, .. }
+        | Block::BlockQuote { pos: node_pos, .. }
+        | Block::List { pos: node_pos, .. }
+        | Block::ThematicBreak { pos: node_pos }
+        | Block::HtmlBlock { pos: node_pos, .. }
+        | Block::Table { pos: node_pos, .. }
+        | Block::LinkReferenceDefinition { pos: node_pos, .. }
+        | Block::Comment { pos: node_pos, .. } => *node_pos = pos,
     }
+    block
 }
 
 /// Overwrite a hook-returned inline node's source span (computed from the
@@ -610,11 +554,14 @@ pub type BlockParseCallback = FunctionRef<(BlockParserContext,), Option<BlockPar
 /// Callback for adapting an inline parser hook.
 #[napi]
 pub type InlineParseCallback = FunctionRef<(InlineParserContext,), Option<InlineParseResult>>;
+/// Callback for transforming rendered HTML.
+#[napi]
+pub type RenderHtmlCallback = FunctionRef<(String,), Option<String>>;
 
 #[napi(object, object_to_js = false)]
 #[derive(Default)]
-/// A plugin containing optional Markdown parser hooks and AST visitor
-/// callbacks.
+/// A plugin containing optional Markdown parser hooks, AST visitors, and a
+/// rendered-HTML transform.
 pub struct MarkPlugin {
     /// Optional JS callback for block nodes (JS: `visitBlock`).
     pub visit_block: Option<BlockCallback>,
@@ -624,6 +571,8 @@ pub struct MarkPlugin {
     pub parse_block: Option<BlockParseCallback>,
     /// Optional JS inline parser hook (JS: `parseInline`).
     pub parse_inline: Option<InlineParseCallback>,
+    /// Optional JS rendered-HTML transform (JS: `renderHtml`).
+    pub render_html: Option<RenderHtmlCallback>,
 }
 
 impl MarkPlugin {
@@ -634,6 +583,7 @@ impl MarkPlugin {
             visit_inline: self.visit_inline,
             parse_block: self.parse_block,
             parse_inline: self.parse_inline,
+            render_html: self.render_html,
             env,
         }
     }
@@ -648,6 +598,8 @@ pub struct RegisteredPlugin {
     pub parse_block: Option<BlockParseCallback>,
     /// Optional callback that parses inline nodes before built-in parsers run.
     pub parse_inline: Option<InlineParseCallback>,
+    /// Optional callback that transforms the rendered HTML.
+    pub render_html: Option<RenderHtmlCallback>,
     /// The napi `Env` captured at registration time, used to `borrow_back`
     /// the `FunctionRef`s when calling them.
     pub env: Env,
@@ -656,6 +608,26 @@ pub struct RegisteredPlugin {
 impl PluginFactory for RegisteredPlugin {
     fn has_parse_hooks(&self) -> bool {
         self.parse_block.is_some() || self.parse_inline.is_some()
+    }
+    fn render_html(&mut self, html: String) -> String {
+        let Some(cb) = &self.render_html else {
+            return html;
+        };
+        let func: Function<(String,), Option<String>> = match cb.borrow_back(&self.env) {
+            Ok(f) => f,
+            Err(e) => {
+                eprintln!("renderHtml hook could not be invoked: {e}");
+                return html;
+            }
+        };
+        match func.call((html.clone(),)) {
+            Ok(Some(transformed)) => transformed,
+            Ok(None) => html,
+            Err(e) => {
+                eprintln!("renderHtml hook failed: {e}");
+                html
+            }
+        }
     }
     fn visit_block(&mut self, block: &mut Block) -> VisitControl {
         let cb = match &self.visit_block {

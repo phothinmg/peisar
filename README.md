@@ -7,7 +7,7 @@
 </div>
 
 
-![NPM Version](https://img.shields.io/npm/v/peisar?logo=npm&logoColor=%23CB3837) ![Crates.io Version](https://img.shields.io/crates/v/peisar?logo=rust) [![Documentation][docs_img]][docs] [![CodeQL](https://github.com/phothinmg/peisar/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/phothinmg/peisar/actions/workflows/github-code-scanning/codeql) 
+![NPM Version](https://img.shields.io/npm/v/peisar?logo=npm&logoColor=%23CB3837)  [![CodeQL](https://github.com/phothinmg/peisar/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/phothinmg/peisar/actions/workflows/github-code-scanning/codeql) 
 [![Continuous Releases](https://github.com/phothinmg/peisar/actions/workflows/pkg.yml/badge.svg)](https://github.com/phothinmg/peisar/actions/workflows/pkg.yml) [![Markdown Spec Tests](https://github.com/phothinmg/peisar/actions/workflows/spec.yml/badge.svg)](https://github.com/phothinmg/peisar/actions/workflows/spec.yml)  [![pkg.pr.new](https://pkg.pr.new/badge/phothinmg/peisa)](https://pkg.pr.new/~/phothinmg/peisa)
 
 <!-- ![NPM Downloads](https://img.shields.io/npm/dm/peisar?logo=npm&logoColor=%23CB3837) -->
@@ -15,17 +15,17 @@
 
 ---
 
-Peisar parses CommonMark Markdown with GitHub Flavored Markdown (GFM),
-Kramdown block attributes, YAML/TOML/JSON frontmatter extraction, source
-spans, AST visitors, custom parser hooks, and a Rust-first architecture that
-is also exposed to Node.js through N-API.
+Peisar parses CommonMark Markdown and GitHub Flavored Markdown (GFM) in Rust
+and exposes the parser to Node.js through N-API. Its stable API provides
+source-spanned ASTs, optional heading IDs, and hooks for parser extensions,
+AST visitors, and post-render HTML transforms.
 
 ## Features
 
 - CommonMark blocks and inlines, including HTML and reference links
 - GFM tables, strikethrough, task lists, and autolinks
-- Kramdown block attributes such as `{:#intro .lead key="value"}`
-- YAML, TOML, and JSON frontmatter extraction (raw content, not deserialized)
+- HTML fragments by default; full-document wrappers can be added with
+  `renderHtml`
 - AST visitors and parser hooks through `document.use()`
 - Native Node.js addon and Rust library surfaces
 
@@ -37,36 +37,30 @@ is also exposed to Node.js through N-API.
 npm i peisar
 ```
 
-### Rust
-
-```toml
-[dependencies]
-peisar = "2.2.0"
-```
+The Rust crate is no longer published to crates.io after version 2.2.0.
 
 ## Quick start
 
 ### Node.js
 
 ```js
-const { peisar } = require("peisar");
+const { Mark } = require("peisar");
 
-const document = new peisar.Peisar("# Hello **world**", { fragment: true });
+const document = new Mark("# Hello **world**");
 
 console.log(document.html);
 console.log(document.ast);
-console.log(document.frontmatter);
 ```
 
 ### Rust
 
 ```rust
-use peisar::{Peisar, PeisarOptions};
+use peisar::{Mark, MarkOptions};
 
-let mut doc = Peisar::new(
+let mut doc = Mark::new(
     "# Hello **world**\n".into(),
-    Some(PeisarOptions {
-        fragment: Some(true),
+    Some(MarkOptions {
+        heading_ids: Some(false),
         ..Default::default()
     }),
 );
@@ -84,7 +78,6 @@ assert_eq!(html, "<h1>Hello <strong>world</strong></h1>\n");
 - [Node.js overview][nodejs-guide]
 - [Next.js guide][nodejs-nextjs]
 - [Vite guide][nodejs-vite]
-- [WASM guide][nodejs-wasm]
 - [Node.js API reference][nodejs-api]
 
 
@@ -105,7 +98,7 @@ assert_eq!(html, "<h1>Hello <strong>world</strong></h1>\n");
 ## Packages
 
 - npm: <https://www.npmjs.com/package/peisar>
-- crates.io: <https://crates.io/crates/peisar>
+- Rust crate history: <https://crates.io/crates/peisar> (last released at 2.2.0)
 
 ## Benchmark snapshot
 
@@ -158,7 +151,6 @@ Security policy: [SECURITY.md](SECURITY.md)
 [nodejs-guide]: https://github.com/phothinmg/peisar/blob/main/peisar-book/src/docs/nodejs/README.md
 [nodejs-nextjs]: https://github.com/phothinmg/peisar/blob/main/peisar-book/src/docs/nodejs/nextjs.md
 [nodejs-vite]: https://github.com/phothinmg/peisar/blob/main/peisar-book/src/docs/nodejs/vite.md
-[nodejs-wasm]: https://github.com/phothinmg/peisar/blob/main/peisar-book/src/docs/nodejs/wasm.md
 [nodejs-api]: https://github.com/phothinmg/peisar/blob/main/peisar-book/src/docs/nodejs/apis.md
 [browser-example]: https://github.com/phothinmg/peisar/tree/main/examples/browser
 [rust-guide]: https://github.com/phothinmg/peisar/blob/main/peisar-book/src/docs/rust/README.md

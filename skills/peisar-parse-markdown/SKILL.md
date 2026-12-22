@@ -1,69 +1,48 @@
 ---
 name: peisar-parse-markdown
-description: Parse Markdown and render HTML with Peisar's native Node.js addon or Rust library. Use for HTML rendering, AST access, raw YAML/TOML/JSON frontmatter, and parser options.
+description: Parse Markdown and render HTML with Peisar's Node.js API or Rust implementation. Use for HTML fragments, AST access, parser options, and plugin hooks.
 ---
 
 # Parse Markdown with Peisar
 
-Peisar supports CommonMark, GFM, Kramdown block attributes, YAML/TOML/JSON
-frontmatter extraction, source spans, and HTML rendering. Frontmatter is
-returned as raw text; Peisar does not deserialize it.
+Peisar parses CommonMark and GitHub Flavored Markdown (GFM), exposes
+source-spanned ASTs, and renders HTML fragments. It does not extract
+frontmatter or support Kramdown attributes. The default options enable GFM
+and generated heading IDs.
 
 ## Node.js
 
 ```js
-const { peisar } = require("peisar");
+import { Mark } from "peisar";
 
-const document = new peisar.Peisar("# Hello **world**", { fragment: true });
+const document = new Mark("# Hello **world**");
 console.log(document.html);
 console.log(document.ast);
-console.log(document.frontmatter);
 ```
 
-`Peisar` accepts optional GFM, Kramdown, file-name, and rendering options.
-Set `headingIds: true` to generate slug IDs for headings during HTML
-rendering. Explicit heading IDs are preserved, repeated generated slugs get
-numeric suffixes, and the parsed AST is unchanged. Use `document.use(plugin)`
-to register parser hooks or AST visitors.
-
-`document.frontmatter` contains `frontmatterType` (`"Yaml"`, `"Toml"`,
-`"Json"`, or `"Empty"`) and the raw frontmatter text in `raw`. It is not
-deserialized. For standalone data, the package also exports
-`toml.parseToml` / `toml.parseTomlAsync` and `yaml.yamlParser` / `yaml.loadYaml`.
+`Mark` accepts optional `gfm`, `headingIds`, and `fileName` options. Use
+`document.use(plugin)` to register parsing hooks, AST visitors, or a
+post-render `renderHtml` hook. The HTML renderer always returns a fragment;
+use `renderHtml` to add a full-document wrapper.
 
 ## Rust
 
-The high-level wrapper and options are available from the crate root:
-
 ```rust
-use peisar::{Peisar, PeisarOptions};
+use peisar::{Mark, MarkOptions};
 
-let mut document = Peisar::new(
-    "# Hello\n".into(),
-    Some(PeisarOptions {
-        fragment: Some(true),
-        heading_ids: Some(true),
+let mut document = Mark::new(
+    "# Hello **world**".into(),
+    Some(MarkOptions {
+        heading_ids: Some(false),
         ..Default::default()
     }),
 );
-assert_eq!(document.html(), "<h1 id=\"hello\">Hello</h1>\n");
+assert_eq!(document.html(), "<h1>Hello <strong>world</strong></h1>\n");
 ```
 
-Set `heading_ids: Some(true)` to generate heading slug IDs only in the rendered
-HTML. Explicit heading IDs are preserved; generated duplicates receive
-numeric suffixes. This does not modify the AST.
+`MarkOptions` contains `gfm`, `heading_ids`, and `file_name`. The lower-level
+`peisar::ast` and `peisar::render` modules provide direct AST parsing and
+rendering APIs; `peisar::plugin` contains parser and visitor hooks.
 
-The lower-level Rust APIs are available without Cargo features:
-
-- `peisar::ast` for AST types and parser helpers
-- `peisar::render` for HTML rendering
-- `peisar::plugin` for plugin types, callbacks, and parser hooks
-- `peisar::yaml` for YAML parsing and file loading
-- `peisar::toml` for the TOML parser
-
-`Peisar::frontmatter()` returns a `Frontmatter` value with a format enum and
-raw content. The `npm` Cargo feature is only needed when building the Node.js
-bindings.
-
-See the [Rust API reference](../../peisar-book/src/docs/rust/apis.md) and
-[Node.js API reference](../../peisar-book/src/docs/nodejs/apis.md) for details.
+See the [Node.js API reference](../../peisar-book/src/docs/nodejs/apis.md)
+and [Rust API reference](../../peisar-book/src/docs/rust/apis.md) for details.

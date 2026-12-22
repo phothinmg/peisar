@@ -1,19 +1,18 @@
 # Peisar Markdown Language Specification
 
-Version 1.0.0 — describes exactly what `peisar` parses and renders with
-**default options** (`gfm: true`, `kramdown: true`). Every example in this
-document was verified against the parser itself.
+This overview summarizes the Markdown syntax handled by Peisar. The repository
+also includes executable CommonMark and GFM specification suites under
+`tests/` and `specs/`.
 
 Peisar implements a practical CommonMark-style core plus GitHub Flavored
-Markdown (GFM) extensions and Kramdown block attributes. Where peisar differs
-from strict CommonMark, the difference is called out explicitly.
+Markdown (GFM) extensions. Its options and extension hooks are described
+below.
 
 ```js
-const { peisar } = require("peisar");
-const doc = new peisar.Peisar("# Hello **world**", { fragment: true });
+const { Mark } = require("peisar");
+const doc = new Mark("# Hello **world**");
 doc.html;      // <h1>Hello <strong>world</strong></h1>\n
 doc.ast;       // JavaScript AST object
-doc.frontmatter; // { frontmatterType: "Empty", raw: "" }
 ```
 
 ---
@@ -23,56 +22,6 @@ doc.frontmatter; // { frontmatterType: "Empty", raw: "" }
 A document is a sequence of **block** nodes. Blocks contain **inline** content
 (or nested blocks). Blank lines separate blocks; they carry no meaning
 otherwise. Both `\n` and `\r\n` line endings are accepted.
-
-### 1.1 Frontmatter
-
-Optional frontmatter must start at the very beginning of the document.
-Supported formats are:
-
-```markdown
----
-title: Guide
----
-
-# The body
-```
-
-```markdown
-+++
-title = "Guide"
-+++
-
-# The body
-```
-
-```markdown
-{"title":"Guide"}
-# The body
-```
-
-```markdown
-;;;
-{"title":"Guide"}
-;;;
-
-# The body
-```
-
-- YAML uses an opening `---` followed by a newline and a closing `---` line.
-- TOML uses an opening `+++` followed by a newline and a closing `+++` line.
-- JSON frontmatter may be an unwrapped top-level object or an object enclosed
-  by `;;;` delimiter lines (the opening delimiter may be followed by a newline).
-- JSON frontmatter is a top-level object beginning with `{`; its closing
-  brace is matched while ignoring braces inside double-quoted strings. When
-  `;;;` delimiters are used, a closing `;;;` is required after the object.
-- The parser only extracts frontmatter; it does not deserialize or validate
-  the YAML, TOML, or JSON content.
-- A missing or incomplete frontmatter block is left in the body unchanged.
-- In the Node.js API, `document.frontmatter` is an object containing
-  `frontmatterType` (`"Yaml"`, `"Toml"`, `"Json"`, or `"Empty"`) and `raw`.
-  The Rust API exposes the corresponding `frontmatter_type` and `raw` fields.
-
----
 
 ## 2. Blocks
 
@@ -89,15 +38,14 @@ title = "Guide"
 - Inline markup inside headings is parsed (`# a *b*` → `<h1>a <em>b</em></h1>`).
 - **Difference from CommonMark:** trailing closing hashes are *not* stripped
   (`## Title ##` keeps the ` ##` as text).
-- **Setext headings are not supported.** `Title\n===` is a paragraph;
-  `Title\n---` is a paragraph followed by a thematic break.
+- Setext headings use a following line of `=` or `-` characters.
 
 ### 2.2 Paragraphs
 
 Consecutive non-blank lines form one paragraph. A paragraph ends at a blank
 line or the start of another block construct (heading, fence, thematic break,
-list marker, blockquote, HTML block, table, link reference definition, or a
-Kramdown attribute line). Lines within a paragraph are joined by soft breaks.
+list marker, blockquote, HTML block, table, or link reference definition).
+Lines within a paragraph are joined by soft breaks.
 
 ### 2.3 Thematic breaks
 
@@ -252,37 +200,6 @@ comment text without the `<!--`/`-->` markers; rendering re-emits
   root's `linkReferences` array.
 - Labels are normalized: trimmed, internal whitespace collapsed, lowercased.
 
-### 2.13 Kramdown block attributes
-
-```markdown
-# Heading
-{: #title .big data-role="note"}
-
-Paragraph with attributes.
-{: .lead}
-
-```code```
-{: .cb}
-```
-
-- An attribute line is `{…}` on its own line, placed **after** the block it
-  annotates. Blank lines between the block and the `{…}` line are allowed
-  (and consumed).
-- Syntax inside the braces (a `:` after `{` is optional, i.e. `{:` and `{`
-  both work):
-  - `#id` → HTML `id`
-  - `.class` → `class` (repeatable, joined with spaces)
-  - `key="value"` / `key='value'` → arbitrary attributes
-  - `bare` → boolean attribute rendered with an empty value (`bare=""`)
-  - `{`/`}` nesting and `}` inside quoted values are handled.
-- Supported on: headings, paragraphs, code blocks, block quotes, lists, HTML
-  blocks, tables, and parser-hook blocks. **Not** thematic breaks (an attr
-  line after `---` becomes a paragraph carrying the attributes).
-- Inside a block quote, an attribute line **ends the quote** and applies to
-  it.
-- Rendering order: `id`, then `class`, then key/value pairs; `& " < >` in
-  values are HTML-escaped.
-
 ---
 
 ## 3. Inlines
@@ -421,35 +338,11 @@ All options are optional; defaults shown:
 | Option | Default | Effect |
 |---|---|---|
 | `gfm` | `true` | Tables, strikethrough, task lists, autolinks |
-| `kramdown` | `true` | `{…}` attribute lines |
-| `fragment` | `false` | `true`: body only; `false`: full HTML document |
 | `fileName` | `null` | Attached to the AST root |
-| `charset` | `true` | `<meta charset>` in full-document mode |
-| `viewport` | `true` | `<meta name="viewport">` in full-document mode |
-| `title` | `null` | `<title>` |
-| `bodyClass` | `null` | `<body class="…">` |
-| `style` | `null` | Inline CSS in a `<style>` tag |
+| `headingIds` | `true` | Generate heading slugs in rendered HTML |
 
-With `gfm: false`: table syntax becomes paragraph text, `~~x~~` stays literal,
-`[ ]` markers stay text, bare URLs are not linked. With `kramdown: false`,
-`{…}` lines are ordinary paragraph text.
-
-Full-document output shape:
-
-```html
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>…</title>
-<style>…</style>
-</head>
-<body class="…">
-…blocks…
-</body>
-</html>
-```
+Built-in rendering always returns an HTML fragment. Use the `renderHtml`
+plugin hook to wrap or otherwise transform the output.
 
 ---
 
@@ -492,7 +385,9 @@ Custom syntax is added per-document, not by the language itself. Use the
   `recurse`).
 - When `visitBlock` is omitted, block traversal recurses automatically so an
   inline-only visitor can reach inline nodes. If it is supplied, return
-  `{ recurse: true }` to visit that block's children. Visitors run on the next
-  `ast`, `html`, or `frontmatter` access after registration.
+  `{ recurse: true }` to visit that block's children. Visitors run before the
+  next `ast` access or HTML rendering after registration.
+- `use({ renderHtml })` — post-render transforms run after AST visitors and
+  receive the HTML string. Hooks run in registration order.
 
 These do not change the default language described above.

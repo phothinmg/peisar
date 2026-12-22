@@ -15,11 +15,9 @@ struct CommonMarkSpecs {
 // Run CommonMark with extension features disabled
 fn common_mark_parser(code: &str) -> String {
     let options = MarkOptions {
-        fragment: Some(true),
         heading_ids: Some(false),
-        file_name: None,
         gfm: Some(false),
-        kramdown: Some(false),
+        ..MarkOptions::default()
     };
     let mut peisar = Mark::new(format!("\n{code}"), Some(options));
     peisar.html()

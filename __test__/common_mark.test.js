@@ -6,12 +6,46 @@ const path = require("path");
 
 const parseMarkdown = (input) => {
   const pei = new Mark("\n" + input, {
-    fragment: true,
-    kramdown: false,
     gfm: false,
   });
   return pei.html;
 };
+
+describe("Mark API", () => {
+  it("always renders an HTML fragment and treats Kramdown syntax as text", () => {
+    const mark = new Mark("{:#intro}\n\n# Hello", { headingIds: false });
+    assert.equal(mark.html, "<p>{:#intro}</p>\n<h1>Hello</h1>\n");
+    assert.equal(mark.ast.children[0].attrs, undefined);
+  });
+
+  it("runs renderHtml after AST visitors and in plugin registration order", () => {
+    const stages = [];
+    const mark = new Mark("# Hello", { headingIds: false });
+    mark.use({
+      visitBlock([block]) {
+        stages.push(`visit:${block.type}`);
+        return { recurse: true };
+      },
+      renderHtml([html]) {
+        stages.push("render:first");
+        return `<main>${html}</main>`;
+      },
+    });
+    mark.use({
+      renderHtml([html]) {
+        stages.push("render:second");
+        return `${html}<footer></footer>`;
+      },
+    });
+
+    assert.equal(mark.html, "<main><h1>Hello</h1>\n</main><footer></footer>");
+    assert.deepEqual(stages, [
+      "visit:Heading",
+      "render:first",
+      "render:second",
+    ]);
+  });
+});
 
 const specFilePath = path.resolve(
   __dirname,

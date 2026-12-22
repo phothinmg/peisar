@@ -1,69 +1,34 @@
 # Rust usage
 
-Peisar provides a high-level Rust parser wrapper and lower-level AST, render,
-and plugin APIs. These modules are available without Cargo feature flags.
-
-## Install
-
-```toml
-[dependencies]
-peisar = "2.2.0"
-```
-
-No Cargo features are needed when using Peisar from Rust. The `npm` feature
-only enables N-API bindings for the Node.js package.
-
-The public Rust API includes:
-
-| Public API | Purpose |
-| --- | --- |
-| `peisar::{Peisar, PeisarOptions}` | High-level parsing, HTML rendering, and front matter |
-| `peisar::{Frontmatter, FrontmatterType}` | Detected frontmatter format and raw content |
-| `peisar::ast` | AST types and parser helpers |
-| `peisar::render` | HTML renderer and render options |
-| `peisar::plugin` | Plugin types, callback contexts, and parser hooks |
-| `peisar::yaml` | YAML parsing and file loading |
-| `peisar::toml` | TOML parser |
-
-Frontmatter is extracted as raw content; it is not deserialized as YAML,
-TOML, or JSON.
+Peisar's Markdown parser and HTML renderer are implemented in Rust. The Rust
+crate is no longer published to crates.io after version 2.2.0; this guide
+describes the source API.
 
 ## Parse and render
 
-The high-level wrapper is re-exported at the crate root:
-
 ```rust
-use peisar::{Peisar, PeisarOptions};
+use peisar::{Mark, MarkOptions};
 
-let mut document = Peisar::new(
-    "# Hello **world**\n".into(),
-    Some(PeisarOptions {
-        fragment: Some(true),
+let mut document = Mark::new(
+    "# Hello **world**".into(),
+    Some(MarkOptions {
+        heading_ids: Some(false),
         ..Default::default()
     }),
 );
-
 assert_eq!(document.html(), "<h1>Hello <strong>world</strong></h1>\n");
 ```
 
-For lower-level AST parsing:
+The renderer always returns an HTML fragment. `MarkOptions` configures GFM,
+heading IDs, and optional file-name metadata.
 
-```rust
-use peisar::ast::PeisarAst;
+## AST and plugins
 
-let mut document = PeisarAst::new("# Hello\n".into(), None);
-assert_eq!(document.get_ast().children.len(), 1);
-```
+Use `peisar::ast` to work with `MarkDocument`, `Block`, and `Inline`.
+`md_to_ast_with_hooks` accepts a `ParserHooks` registry for custom syntax;
+`visit_document_mut` applies a `PluginFactory` visitor to an AST. After
+rendering with `ast_to_html`, a plugin's `render_html` method can wrap or
+transform the HTML string.
 
-Use the high-level wrapper for HTML and front matter:
-
-```rust
-let mut document = Peisar::new("---\ntitle: Hello\n---\n\n# Hello".into(), None);
-let frontmatter = document.frontmatter();
-assert_eq!(frontmatter.frontmatter_type, peisar::FrontmatterType::Yaml);
-assert_eq!(frontmatter.raw, "title: Hello");
-assert_eq!(document.html(), "<h1>Hello</h1>\n");
-```
-
-See the [Rust API reference](./apis.md) for module details and links to the
-Node.js guides.
+See the [Rust API reference](./apis.md) for the module details and
+[Node.js API reference](../nodejs/apis.md) for the JavaScript plugin object.

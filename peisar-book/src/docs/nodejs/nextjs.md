@@ -3,8 +3,8 @@
 Use the native `peisar` package in Next.js when Markdown parsing happens on
 the server.
 
-If you need client-side rendering in the browser, follow the [Vite](./vite.md)
-or [WASM](./wasm.md) guides instead.
+This guide covers the Node.js server runtime; the native addon is not
+available in browser or Edge runtimes.
 
 ## Install
 
@@ -48,7 +48,7 @@ import { peisar } from "peisar";
 import fs from "node:fs";
 
 const content = fs.readFileSync("README.md", "utf8");
-const document = new peisar.Peisar(content, { fragment: true });
+const document = new peisar.Mark(content);
 
 export default function Home() {
   return <div dangerouslySetInnerHTML={{ __html: document.html }} />;
@@ -64,4 +64,4 @@ bindings, such as:
 - Edge runtimes
 - WASI-only environments
 
-For those cases, use the [WASM guide](./wasm.md).
+For browser-side parsing, use a browser-compatible Markdown parser.

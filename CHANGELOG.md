@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Breaking changes
+
+- Removed full-document HTML generation and the `fragment` option. Built-in
+  rendering now always returns an HTML fragment.
+- Removed Kramdown attribute parsing, the `kramdown` option, and Kramdown-only
+  `attrs` fields from block AST nodes.
+
+### Added
+
+- Added the `renderHtml` plugin hook, which transforms the rendered HTML after
+  AST visitors and built-in HTML rendering.
+
 ## [2.2.1] - 2026-12-06
 
 ### Added

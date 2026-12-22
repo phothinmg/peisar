@@ -148,11 +148,9 @@ fn markdown_cell(value: &str) -> String {
 
 fn gfm_parser(code: &str) -> String {
     let options = MarkOptions {
-        fragment: Some(true),
         heading_ids: Some(false),
-        file_name: None,
         gfm: Some(true),
-        kramdown: Some(false),
+        ..MarkOptions::default()
     };
     let mut mark = Mark::new(format!("\n{code}"), Some(options));
     mark.html()

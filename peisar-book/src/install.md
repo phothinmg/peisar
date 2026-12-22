@@ -1,6 +1,7 @@
 # Installation
 
-Peisar is distributed dual-natively as a Rust crate on crates.io and a native Node.js addon (powered by N-API) on npm.
+Peisar is published on npm as a native Node.js addon powered by N-API. The
+Rust source crate is no longer published to crates.io after version 2.2.0.
 
 ## Node.js
 
@@ -12,27 +13,12 @@ npm i peisar
 
 The package contains pre-built native bindings for major platforms, eliminating the need for local compilation during normal installation.
 
-## Rust
+## Supported Node.js platforms
 
-To add Peisar to a Rust project, include it in your `Cargo.toml`. No special feature flags are required for standard Rust usage; the default feature set compiles the core engine and high-level wrappers:
-
-```toml
-[dependencies]
-peisar = "2.2.0"
-```
-
-The `npm` Cargo feature is reserved strictly for building the N-API native Node.js bindings and should not be enabled in pure Rust projects.
-
-## Supported Platforms and Targets
-
-### Node.js Targets
-
-The npm package supports pre-compiled N-API binaries targeting:
+The npm package ships precompiled native N-API binaries for:
 
 - **Linux**: x64, arm64 (GNU and musl)
 - **macOS**: x64, arm64 (Apple Silicon)
-- **Window**:  x64, arm32, arm64
+- **Windows**: x64, arm64
 
-### Rust Targets
-
-As a pure Rust crate, Peisar compiles to any target supported by Rust 1.88 or later that supports `std`, including WebAssembly targets such as `wasm32-wasip1`.
+There is no WASI/WebAssembly package in the current Node.js release.

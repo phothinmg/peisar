@@ -1,118 +1,70 @@
 # Rust API reference
 
-The crate exposes `Peisar`, `PeisarOptions`, and frontmatter types at its root.
-The public `ast`, `render`, `plugin`, `toml`, and `yaml` modules are available
-without Cargo features. The `npm` feature enables the Node.js N-API bindings.
+The crate provides `Mark`, `MarkOptions`, AST parsing and rendering helpers,
+and plugin traits. The Rust crate is no longer published to crates.io after
+version 2.2.0.
 
-## High-level parser
-
-`Peisar` parses and renders one Markdown document. Its `ast()`, `html()`, and
-`frontmatter()` methods return the parsed AST, rendered HTML, and extracted
-frontmatter. Use `use_plugin()` to register visitors or parser hooks.
+## Parse and render
 
 ```rust
-use peisar::{Peisar, PeisarOptions};
+use peisar::{Mark, MarkOptions};
 
-let mut document = Peisar::new(
+let mut document = Mark::new(
     "# Hello".into(),
-    Some(PeisarOptions {
-        fragment: Some(true),
+    Some(MarkOptions {
+        heading_ids: Some(false),
         ..Default::default()
     }),
 );
 assert_eq!(document.html(), "<h1>Hello</h1>\n");
 ```
 
-`PeisarOptions` configures GFM and Kramdown parsing, optional file metadata,
-and HTML output. Set `heading_ids: Some(true)` to generate slug IDs for `h1`
-through `h6`; explicit heading IDs are preserved. Its default enables GFM and
-Kramdown and renders a complete HTML document without generated heading IDs.
-`Frontmatter` contains `frontmatter_type` and `raw`; its contents are not
-deserialized.
+`MarkOptions` contains optional `file_name`, `heading_ids`, and `gfm` fields.
+The default enables GFM and generated heading IDs. The renderer always emits
+an HTML fragment; full-document wrappers can be implemented with a
+post-render HTML hook.
 
 ## `peisar::ast`
 
-`PeisarAst` parses Markdown with frontmatter extraction and supports plugins,
-but does not render HTML. `AstOptions` configures GFM, Kramdown, and the
-optional file name.
+`MarkDocument::parse` and `md_to_ast` parse Markdown into an AST.
+`md_to_ast_with_hooks` additionally accepts a `ParserHooks` registry. AST node
+types, including `Block`, `Inline`, `MarkDocument`, and `ListItem`, are
+available from `peisar::ast`. Source positions are represented by `Position`
+and `Span` in `peisar::ast::span`.
 
 ```rust
-use peisar::ast::PeisarAst;
+use peisar::{MarkOptions, ast::MarkDocument};
 
-let mut document = PeisarAst::new("# Hello\n".into(), None);
-assert_eq!(document.get_ast().children.len(), 1);
-```
-
-For direct parsing without frontmatter extraction, use `md_to_ast` and the
-types under `peisar::ast::tokens`:
-
-```rust
-use peisar::ast::{AstOptions, md_to_ast};
-use peisar::ast::tokens::PeisarDocument;
-
-let document: PeisarDocument = md_to_ast("# Hello", &AstOptions::default(), None);
+let document = MarkDocument::parse(
+    "# Hello",
+    &MarkOptions::default(),
+    Some("guide.md".into()),
+);
 assert_eq!(document.children.len(), 1);
 ```
 
-`peisar::ast::tokens` also exports `Block`, `Inline`, and supporting AST
-types. Source-position types `Position` and `Span` are in
-`peisar::ast::span`.
-
 ## `peisar::render`
 
-Use `ast_to_html` to render a `PeisarDocument` directly, or use `AstToHtml`
-for incremental rendering. `RenderOptions` configures fragment mode and
-full-document metadata.
+Use `ast_to_html` to render a `MarkDocument`, or use `AstToHtml` for
+incremental rendering. Rendering always produces an HTML fragment.
 
 ## `peisar::plugin`
 
-`PeisarPlugin` combines optional visitor callbacks (`visit_block`,
-`visit_inline`) and parser hooks (`parse_block`, `parse_inline`). Register a
-plugin with `Peisar::use_plugin()` or `PeisarAst::add_plugin()`. The plugin
-module exports the callback contexts, control/result types, `ParserHooks`,
-and `PluginFactory`.
+`PluginFactory` defines the four parser and visitor hooks:
+`try_parse_block`, `try_parse_inline`, `visit_block`, and `visit_inline`.
+`render_html` is the fifth hook and transforms the rendered HTML after
+AST-to-HTML rendering. HTML transformations can also be applied directly
+after calling `ast_to_html`.
 
-```rust
-use peisar::ast::tokens::Block;
-use peisar::plugin::{PeisarPlugin, VisitorControl};
-use peisar::Peisar;
+`ParserHooks` stores parser-hook implementations in registration order.
+`visit_document_mut` runs a visitor against a document AST. Parser hooks
+consume source lines/characters, while visitor controls can remove, replace,
+insert, or recursively visit nodes.
 
-let mut document = Peisar::new("# Hello\n".into(), None);
-document.use_plugin(PeisarPlugin {
-    visit_block: Some(Box::new(|mut block| {
-        if let Block::Heading { level, .. } = &mut block {
-            *level = (*level + 1).min(6);
-        }
-        Some(VisitorControl {
-            recurse: Some(true),
-            ..Default::default()
-        })
-    })),
-    ..Default::default()
-});
-assert!(document.html().contains("<h2>Hello</h2>"));
-```
+The JavaScript N-API integration uses `Mark::use()` with a JavaScript plugin
+object; Rust consumers may implement `PluginFactory` for parser/visitor
+behavior and invoke `render_html` on the resulting HTML.
 
-See the [Rust plugin example](https://github.com/phothinmg/peisar/blob/main/examples/rust/plugin.rs)
-for visitor and parser-hook examples.
-
-## TOML and YAML
-
-The `peisar::yaml` module provides `yaml_parser`, which returns a
-`serde_json::Value`, and `load_yaml`, which reads a file and deserializes it
-into a caller-provided type implementing Serde's `DeserializeOwned`.
-
-The `peisar::toml` module exposes the low-level `TomlParser`. The JavaScript
-`parseToml` and `parseTomlAsync` functions are N-API bindings enabled by the
-`npm` feature.
-
-## Cargo features
-
-No Cargo features are required for Rust APIs:
-
-```toml
-[dependencies]
-peisar = "2.2.0"
-```
-
-Enable the `npm` feature only when building the Node.js bindings.
+See the [Node.js API reference](../nodejs/apis.md) for the plugin object
+shape and [development skill](../../../../skills/peisar-development/SKILL.md)
+for build and test commands.

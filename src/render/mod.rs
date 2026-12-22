@@ -6,7 +6,7 @@
 use crate::{
     ast::{
         Block, EmphasisLevel, Inline, ListItem, MarkDocument, Table as AstTable,
-        TableCellAlignment, TaskState, attrs::Attributes,
+        TableCellAlignment, TaskState,
     },
     options::MarkOptions,
 };
@@ -64,7 +64,7 @@ pub struct AstToHtml {
 impl AstToHtml {
     /// Create a new renderer with the given options.
     ///
-    /// Pass `None` to use [`MarkOptions::default`] (fragment mode).
+    /// Pass `None` to use [`MarkOptions::default`].
     pub fn new(opts: Option<MarkOptions>) -> Self {
         let options = if opts.is_none() {
             MarkOptions::default()
@@ -108,40 +108,16 @@ impl AstToHtml {
             self.out.push_str(text);
         }
     }
-    /// Emit Kramdown attributes as an HTML attribute string (with a leading
-    /// space if non-empty).
-    fn emit_attrs(&mut self, attrs: Option<&Attributes>) {
-        if let Some(a) = attrs {
-            let s = a.to_html_attr_string();
-            if !s.is_empty() {
-                self.out.push(' ');
-                self.out.push_str(&s);
-            }
-        }
-    }
-
     // -----------------------------------------------------------------------
     // Top-level entry
     // -----------------------------------------------------------------------
 
     /// Render a full [`MarkDocument`] into the internal buffer.
     ///
-    /// When `MarkOptions::fragment` is `true` (the default) only the body
-    /// content is emitted.  When `false`, a complete `<!DOCTYPE html>`
-    /// document with `<html>`, `<head>`, and `<body>` wrappers is produced.
+    /// The renderer always emits an HTML fragment.
     pub fn render_document(&mut self, doc: &MarkDocument) {
-        if self.opts.fragment.unwrap_or(true) {
-            for b in &doc.children {
-                self.render_block(b);
-            }
-        } else {
-            self.out.push_str("<!DOCTYPE html>\n<html>\n<head>\n");
-            self.out.push_str("</head>\n<body");
-            self.out.push_str(">\n");
-            for b in &doc.children {
-                self.render_block(b);
-            }
-            self.out.push_str("</body>\n</html>\n");
+        for b in &doc.children {
+            self.render_block(b);
         }
     }
 
@@ -153,22 +129,16 @@ impl AstToHtml {
     pub fn render_block(&mut self, block: &Block) {
         match block {
             Block::Heading {
-                level,
-                children,
-                attrs,
-                ..
+                level, children, ..
             } => {
                 self.out.push_str(&format!("<h{}", level));
-                if self.opts.heading_ids == Some(true)
-                    && attrs.as_ref().and_then(|a| a.id.as_ref()).is_none()
-                {
+                if self.opts.heading_ids == Some(true) {
                     if let Some(id) = self.next_heading_id(children) {
                         self.out.push_str(" id=\"");
                         self.out.push_str(&id);
                         self.out.push('"');
                     }
                 }
-                self.emit_attrs(attrs.as_ref());
                 self.out.push('>');
                 for inline in children {
                     self.render_inline(inline);
@@ -176,20 +146,15 @@ impl AstToHtml {
 
                 self.out.push_str(&format!("</h{}>\n", level));
             }
-            Block::Paragraph {
-                children, attrs, ..
-            } => {
+            Block::Paragraph { children, .. } => {
                 self.out.push_str("<p");
-                self.emit_attrs(attrs.as_ref());
                 self.out.push('>');
                 for inline in children {
                     self.render_inline(inline);
                 }
                 self.out.push_str("</p>\n");
             }
-            Block::CodeBlock {
-                lang, code, attrs, ..
-            } => {
+            Block::CodeBlock { lang, code, .. } => {
                 self.out.push_str("<pre><code");
                 if let Some(l) = lang {
                     if !l.is_empty() {
@@ -198,18 +163,14 @@ impl AstToHtml {
                         self.out.push_str("\"");
                     }
                 }
-                self.emit_attrs(attrs.as_ref());
                 self.out.push('>');
                 // Code blocks are never escaped for *content* when we want
                 // raw output, but we must escape < > & for valid HTML.
                 self.esc(code);
                 self.out.push_str("</code></pre>\n");
             }
-            Block::BlockQuote {
-                children, attrs, ..
-            } => {
+            Block::BlockQuote { children, .. } => {
                 self.out.push_str("<blockquote");
-                self.emit_attrs(attrs.as_ref());
                 self.out.push_str(">\n");
                 for b in children {
                     self.render_block(b);
@@ -221,7 +182,6 @@ impl AstToHtml {
                 start,
                 tight,
                 items,
-                attrs,
                 ..
             } => {
                 let tag = if *ordered { "ol" } else { "ul" };
@@ -230,7 +190,6 @@ impl AstToHtml {
                 if let Some(start) = start {
                     self.out.push_str(&format!(" start=\"{start}\""));
                 }
-                self.emit_attrs(attrs.as_ref());
                 self.out.push_str(">\n");
                 for item in items {
                     self.render_list_item(item, *tight);
@@ -246,8 +205,8 @@ impl AstToHtml {
                     self.out.push('\n');
                 }
             }
-            Block::Table { table, attrs, .. } => {
-                self.render_table(table, attrs);
+            Block::Table { table, .. } => {
+                self.render_table(table);
             }
             Block::LinkReferenceDefinition { .. } => {
                 // Not rendered as visible HTML.
@@ -324,10 +283,8 @@ impl AstToHtml {
     }
 
     /// Render a GFM table.
-    fn render_table(&mut self, table: &AstTable, attrs: &Option<Attributes>) {
-        self.out.push_str("<table");
-        self.emit_attrs(attrs.as_ref());
-        self.out.push_str(">\n<thead>\n<tr>\n");
+    fn render_table(&mut self, table: &AstTable) {
+        self.out.push_str("<table>\n<thead>\n<tr>\n");
         // Header
         for (i, cell) in table.header.cells.iter().enumerate() {
             self.out.push_str("<th");
@@ -608,7 +565,20 @@ fn heading_slug(text: &str) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
-    use super::RenderCache;
+    use super::{RenderCache, ast_to_html};
+    use crate::{MarkOptions, ast::MarkDocument};
+
+    #[test]
+    fn renderer_always_returns_an_html_fragment() {
+        let document = MarkDocument::parse("# Hello", &MarkOptions::default(), None);
+        assert_eq!(ast_to_html(document, None), "<h1 id=\"hello\">Hello</h1>\n");
+    }
+
+    #[test]
+    fn kramdown_attribute_syntax_is_not_special() {
+        let document = MarkDocument::parse("{:#intro}", &MarkOptions::default(), None);
+        assert_eq!(ast_to_html(document, None), "<p>{:#intro}</p>\n");
+    }
 
     #[test]
     fn cache_is_disabled_by_default_and_cleared_when_disabled() {

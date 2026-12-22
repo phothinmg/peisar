@@ -5,7 +5,6 @@
 //! [`Table`], [`ListItem`], [`LinkReferenceDefinition`], and
 //! [`EmphasisLevel`] live here as well.
 
-pub mod attrs;
 pub mod span;
 
 use crate::{
@@ -16,7 +15,6 @@ use crate::{
     },
     plugin::{MarkPlugin, ParserHooks, PluginFactory, RegisteredPlugin, visit_document_mut},
 };
-use attrs::Attributes;
 use napi::bindgen_prelude::Env;
 use napi_derive::napi;
 use serde::Serialize;
@@ -159,9 +157,6 @@ pub enum Block {
         children: Vec<Inline>,
         /// Source span.
         pos: Span,
-        /// Optional Kramdown attributes.
-        #[serde(skip_serializing_if = "Option::is_none")]
-        attrs: Option<Attributes>,
     },
     /// Plain paragraph text.
     Paragraph {
@@ -169,9 +164,6 @@ pub enum Block {
         children: Vec<Inline>,
         /// Source span.
         pos: Span,
-        /// Optional Kramdown attributes.
-        #[serde(skip_serializing_if = "Option::is_none")]
-        attrs: Option<Attributes>,
     },
     /// Fenced or indented code block.
     CodeBlock {
@@ -181,9 +173,6 @@ pub enum Block {
         code: String,
         /// Source span.
         pos: Span,
-        /// Optional Kramdown attributes.
-        #[serde(skip_serializing_if = "Option::is_none")]
-        attrs: Option<Attributes>,
     },
     /// A block quote (`> ...`).  Children are re-parsed as a sub-document.
     BlockQuote {
@@ -191,9 +180,6 @@ pub enum Block {
         children: Vec<Block>,
         /// Source span.
         pos: Span,
-        /// Optional Kramdown attributes.
-        #[serde(skip_serializing_if = "Option::is_none")]
-        attrs: Option<Attributes>,
     },
     /// An ordered (`1.`) or unordered (`-`, `*`, `+`) list.
     List {
@@ -208,9 +194,6 @@ pub enum Block {
         items: Vec<ListItem>,
         /// Source span.
         pos: Span,
-        /// Optional Kramdown attributes.
-        #[serde(skip_serializing_if = "Option::is_none")]
-        attrs: Option<Attributes>,
     },
     /// A thematic break (`---`, `***`, or `___` on a line by itself).
     ThematicBreak {
@@ -223,9 +206,6 @@ pub enum Block {
         html: String,
         /// Source span.
         pos: Span,
-        /// Optional Kramdown attributes.
-        #[serde(skip_serializing_if = "Option::is_none")]
-        attrs: Option<Attributes>,
     },
     /// A GFM table.
     Table {
@@ -233,9 +213,6 @@ pub enum Block {
         table: Table,
         /// Source span.
         pos: Span,
-        /// Optional Kramdown attributes.
-        #[serde(skip_serializing_if = "Option::is_none")]
-        attrs: Option<Attributes>,
     },
     /// A Markdown link reference definition: `[label]: url "title"`.
     LinkReferenceDefinition {
@@ -493,8 +470,8 @@ impl MarkAst {
     }
     /// Re-parse the stored raw Markdown with the currently registered
     /// plugins' `parseBlock` / `parseInline` hooks, replacing the internal
-    /// AST.  Front matter is re-extracted; each plugin's `visitBlock` /
-    /// `visitInline` callbacks run on the fresh AST immediately after.
+    /// AST. Each plugin's `visitBlock` / `visitInline` callbacks run on the
+    /// fresh AST immediately after.
     fn parse_plugin(&mut self) {
         // Build the hook registry from the registered JS adapters.
         let mut hooks = ParserHooks::empty();
@@ -552,5 +529,13 @@ impl MarkAst {
     pub fn get_ast(&mut self) -> MarkDocument {
         self.ensure_plugins_applied();
         self.ast.clone()
+    }
+
+    pub(crate) fn apply_html_hooks(&mut self, mut html: String) -> String {
+        self.ensure_plugins_applied();
+        for plugin in &mut self.plugins {
+            html = PluginFactory::render_html(plugin, html);
+        }
+        html
     }
 }
