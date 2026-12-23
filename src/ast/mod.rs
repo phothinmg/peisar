@@ -271,7 +271,7 @@ pub struct ListItem {
 /// GFM task-list checkbox state.
 ///
 /// On the JavaScript side this is a string: `"Unchecked"` / `"Checked"`.
-#[napi(string_enum, skip_typescript)]
+#[napi(string_enum)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub enum TaskState {
     /// `[ ]` — unchecked
