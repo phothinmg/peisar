@@ -1,8 +1,8 @@
 # Rust usage
 
-Peisar's Markdown parser and HTML renderer are implemented in Rust. The Rust
-crate is no longer published to crates.io after version 2.2.0; this guide
-describes the source API.
+Peisar's Markdown parser and HTML renderer are implemented in Rust and
+published as the `peisar` crate on crates.io. Add it to a project with
+`cargo add peisar`.
 
 ## Parse and render
 

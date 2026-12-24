@@ -1,7 +1,7 @@
 # Installation
 
 Peisar is published on npm as a native Node.js addon powered by N-API. The
-Rust source crate is no longer published to crates.io after version 2.2.0.
+Rust library is available as the `peisar` crate on crates.io.
 
 ## Node.js
 
@@ -12,6 +12,21 @@ npm i peisar
 ```
 
 The package contains pre-built native bindings for major platforms, eliminating the need for local compilation during normal installation.
+
+## Rust
+
+Add Peisar to a Rust project with Cargo:
+
+```sh
+cargo add peisar
+```
+
+Or add this dependency to `Cargo.toml`:
+
+```toml
+[dependencies]
+peisar = "2"
+```
 
 ## Supported Node.js platforms
 

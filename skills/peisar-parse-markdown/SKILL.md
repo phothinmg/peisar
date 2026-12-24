@@ -27,6 +27,8 @@ use `renderHtml` to add a full-document wrapper.
 
 ## Rust
 
+Add the crate with `cargo add peisar`.
+
 ```rust
 use peisar::{Mark, MarkOptions};
 

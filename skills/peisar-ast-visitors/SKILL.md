@@ -52,6 +52,8 @@ values are PascalCase, including `Heading`, `Paragraph`, `Text`, and `Link`.
 
 ## Rust
 
+Add the crate with `cargo add peisar`.
+
 `peisar::plugin::PluginFactory` provides `visit_block` and `visit_inline`.
 Apply a visitor directly to a parsed document with
 `visit_document_mut(&mut document, &mut visitor)` from the plugin module.

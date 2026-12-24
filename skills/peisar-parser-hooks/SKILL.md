@@ -76,6 +76,8 @@ not sanitize raw HTML automatically.
 
 ## Rust
 
+Add the crate with `cargo add peisar`.
+
 Implement `peisar::plugin::PluginFactory` for block/inline parser callbacks,
 AST visitors, or an HTML transform. Pass parser hooks to
 `peisar::ast::md_to_ast_with_hooks`; call `render_html` on the rendered string

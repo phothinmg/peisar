@@ -1,13 +1,13 @@
 [package]
 name = "peisar"
-version = "2.2.1"
+version = "2.5.0"
 edition = "2024"
 rust-version = "1.88"
 license = "Apache-2.0"
 repository = "https://github.com/phothinmg/peisar"
 readme = "README.md"
 description = "A practical Markdown parser engineered in Rust"
-publish = false
+
 
 
 [dependencies]

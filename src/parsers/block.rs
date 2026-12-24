@@ -1481,34 +1481,7 @@ fn strip_task_marker(content: String) -> String {
     content
 }
 
-#[cfg(test)]
-mod tests {
-    use super::{parse_task_marker, strip_task_marker};
-    use crate::ast::TaskState;
-
-    #[test]
-    fn strip_task_marker_removes_marker_and_one_space() {
-        assert_eq!(strip_task_marker("[ ] todo".into()), "todo");
-        assert_eq!(strip_task_marker("[x] done".into()), "done");
-        assert_eq!(strip_task_marker("[X]no-space".into()), "no-space");
-        // No marker → unchanged.
-        assert_eq!(strip_task_marker("plain".into()), "plain");
-        // Only the leading marker counts.
-        assert_eq!(strip_task_marker("text [ ] stays".into()), "text [ ] stays");
-    }
-
-    #[test]
-    fn parse_task_marker_reports_state_and_offset() {
-        let (state, off) = parse_task_marker("- [ ] todo").unwrap();
-        assert_eq!(state, TaskState::Unchecked);
-        assert_eq!(off, 5); // just past the `]`
-        let (state, _) = parse_task_marker("1. [x] done").unwrap();
-        assert_eq!(state, TaskState::Checked);
-        assert!(parse_task_marker("- plain").is_none());
-    }
-}
-
-/// Normalise a link label per CommonMark: trim, collapse internal whitespace
+/// Normalize a link label per CommonMark: trim, collapse internal whitespace
 /// to single spaces, lowercase.
 pub fn normalize_label(label: &str) -> String {
     let trimmed = label.trim();
@@ -1599,4 +1572,31 @@ fn extract_comment_content(raw: &str) -> String {
         return inner.trim().to_string();
     }
     trimmed.to_string()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{parse_task_marker, strip_task_marker};
+    use crate::ast::TaskState;
+
+    #[test]
+    fn strip_task_marker_removes_marker_and_one_space() {
+        assert_eq!(strip_task_marker("[ ] todo".into()), "todo");
+        assert_eq!(strip_task_marker("[x] done".into()), "done");
+        assert_eq!(strip_task_marker("[X]no-space".into()), "no-space");
+        // No marker → unchanged.
+        assert_eq!(strip_task_marker("plain".into()), "plain");
+        // Only the leading marker counts.
+        assert_eq!(strip_task_marker("text [ ] stays".into()), "text [ ] stays");
+    }
+
+    #[test]
+    fn parse_task_marker_reports_state_and_offset() {
+        let (state, off) = parse_task_marker("- [ ] todo").unwrap();
+        assert_eq!(state, TaskState::Unchecked);
+        assert_eq!(off, 5); // just past the `]`
+        let (state, _) = parse_task_marker("1. [x] done").unwrap();
+        assert_eq!(state, TaskState::Checked);
+        assert!(parse_task_marker("- plain").is_none());
+    }
 }

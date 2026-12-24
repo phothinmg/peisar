@@ -1,8 +1,7 @@
 # Rust API reference
 
 The crate provides `Mark`, `MarkOptions`, AST parsing and rendering helpers,
-and plugin traits. The Rust crate is no longer published to crates.io after
-version 2.2.0.
+and plugin traits. Add it to a Rust project with `cargo add peisar`.
 
 ## Parse and render
 

@@ -296,7 +296,7 @@ let html = plugin.render_html(html);
 assert!(html.contains("<a href=\"https://github.com/phothinmg/peisar\">Peisar</a>"));
 ```
 
-The Rust crate is no longer published to crates.io after version 2.2.0; see
-the [Rust API reference](../docs/rust/apis.md) for the current source API.
-For JavaScript callback types and the complete AST node shapes, see the
-[Node.js API reference](../docs/nodejs/apis.md).
+Add the Rust crate with `cargo add peisar`. See the [Rust API
+reference](../docs/rust/apis.md) for the Rust API. For JavaScript callback
+types and the complete AST node shapes, see the [Node.js API
+reference](../docs/nodejs/apis.md).

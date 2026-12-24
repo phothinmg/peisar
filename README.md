@@ -37,7 +37,11 @@ AST visitors, and post-render HTML transforms.
 npm i peisar
 ```
 
-The Rust crate is no longer published to crates.io after version 2.2.0.
+### Rust
+
+```sh
+cargo add peisar
+```
 
 ## Quick start
 
@@ -98,7 +102,7 @@ assert_eq!(html, "<h1>Hello <strong>world</strong></h1>\n");
 ## Packages
 
 - npm: <https://www.npmjs.com/package/peisar>
-- Rust crate history: <https://crates.io/crates/peisar> (last released at 2.2.0)
+- Rust crate: <https://crates.io/crates/peisar>
 
 ## Benchmark snapshot
 
