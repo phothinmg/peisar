@@ -4,27 +4,17 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$repo_root"
 
-
-MJS_FILE="index.mjs"
-BINARY_FILE="peisar.linux-x64-gnu.node"
-
-sleep 3
-
-# 2. Build to build dir
+# 1. Generate JS/TS bindings and browser entrypoints
 npx napi build --platform --config-path napi.config.json
 
+# 2. Lint and format generated JS files
+npx oxlint index.js browser.js peisar.wasi-browser.js
+npx oxfmt --write index.js index.d.ts browser.js peisar.wasi-browser.js
 
-npx oxlint index.js
-npx oxfmt --write index.js
-npx oxfmt --write index.d.ts
+# 3. Remove local host .node binary
+rm -f peisar.*.node
 
-# 4. Remove binary and .d.ts
-rm -rf "$BINARY_FILE"
-sleep 3
-
-
-# 5. Write gitHead
-
+# 4. Write gitHead
 node -e "
 const fs = require('fs');
 const pkg = require('./package.json');
@@ -37,8 +27,7 @@ try {
 }
 "
 
-# Format package.json after write gitHead
-
+# 5. Format package.json
 npx oxfmt --write package.json
 
 echo "Finished Build"
