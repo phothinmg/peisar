@@ -107,6 +107,7 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24
+          registry-url: https://registry.npmjs.org
 
       - name: Install dependencies
         run: npm ci
@@ -134,22 +135,14 @@ jobs:
       #     accidentally publish a stale version from a mistagged commit.
       - name: Sync version from release tag
         if: github.event.release.tag_name != ''
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
-          TAG="${{ github.event.release.tag_name }}"
+          TAG="$RELEASE_TAG"
           # Strip optional leading 'v' (e.g. v0.2.0 → 0.2.0)
           VERSION="${TAG#v}"
           echo "Release tag: $TAG  →  version: $VERSION"
-          node -e "
-            const fs = require('fs');
-            const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-            if (pkg.version !== '$VERSION') {
-              console.warn('package.json version (' + pkg.version + ') != tag ($VERSION). Fixing.');
-              pkg.version = '$VERSION';
-              fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n');
-            } else {
-              console.log('package.json version already matches: ' + pkg.version);
-            }
-          "
+          npm version "$VERSION" --no-git-tag-version --allow-same-version
 
       # 6. Sync package versions across root and /npm platform packages
       #    --gh-release-id targets the release that triggered this workflow,

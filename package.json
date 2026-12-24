@@ -1,6 +1,6 @@
 {
   "name": "peisar",
-  "version": "2.5.0",
+  "version": "2.5.2",
   "gitHead": "97698551a6e39b482e86ae176f23048666439a04",
   "description": "A practical Markdown parser engineered in Rust",
   "keywords": [
