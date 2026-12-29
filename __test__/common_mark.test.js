@@ -12,10 +12,10 @@ const parseMarkdown = (input) => {
 };
 
 describe("Mark API", () => {
-  it("always renders an HTML fragment and treats Kramdown syntax as text", () => {
+  it("always renders an HTML fragment and treats Kramdown syntax", () => {
     const mark = new Mark("{:#intro}\n\n# Hello", { headingIds: false });
-    assert.equal(mark.html, "<p>{:#intro}</p>\n<h1>Hello</h1>\n");
-    assert.equal(mark.ast.children[0].attrs, undefined);
+    assert.equal(mark.html, '<p id="intro"></p>\n<h1>Hello</h1>\n');
+    assert.equal(mark.ast.children[0].attrs.id, "intro");
   });
 
   it("runs renderHtml after AST visitors and in plugin registration order", () => {

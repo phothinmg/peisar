@@ -150,6 +150,7 @@ fn gfm_parser(code: &str) -> String {
     let options = MarkOptions {
         heading_ids: Some(false),
         gfm: Some(true),
+        kramdown: Some(false),
         ..MarkOptions::default()
     };
     let mut mark = Mark::new(format!("\n{code}"), Some(options));

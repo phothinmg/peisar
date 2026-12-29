@@ -4,6 +4,7 @@
 //! lists, quotations, code blocks, tables, and link reference definitions.
 //! [`ParserState`] tracks the current position while parsing source lines.
 
+use super::attrs::parse_attrs;
 use super::inline::{
     LinkRefMap, decode_char_references, parse_inline_with_hooks, unescape_backslash_punctuation,
 };
@@ -12,6 +13,7 @@ use crate::ast::TaskState;
 use crate::{
     ast::{
         Block, LinkReferenceDefinition, ListItem,
+        attrs::Attributes,
         span::{Position, Span},
     },
     options::MarkOptions,
@@ -212,7 +214,9 @@ impl<'a> ParserState<'a> {
                 return Some(self.parse_html_comment(start_line));
             }
             let html = self.collect_html_block(kind);
+            let attrs = self.try_trailing_attrs();
             return Some(Block::HtmlBlock {
+                attrs,
                 html,
                 pos: self.span(start_line, self.pos),
             });
@@ -228,8 +232,9 @@ impl<'a> ParserState<'a> {
     }
     /// Try the registered custom block hooks at the current position.
     ///
-    /// Returns the hook-parsed block with an accurate source span, or `None`
-    /// when every hook declined (in which case the built-in matchers proceed).
+    /// Returns the hook-parsed block with an accurate source span and any
+    /// trailing Kramdown attribute block applied, or `None` when every
+    /// hook declined (in which case the built-in matchers proceed).
     fn try_hook_block(&mut self) -> Option<Block> {
         let ctx = BlockParserContext {
             line: self.current()?.to_string(),
@@ -245,7 +250,35 @@ impl<'a> ParserState<'a> {
         let end_line = (self.pos + consumed).min(self.lines.len());
         let pos = self.span(self.pos, end_line);
         self.pos = end_line;
-        Some(finalize_hook_block(block, pos))
+        let attrs = self.try_trailing_attrs();
+        Some(finalize_hook_block(block, pos, attrs))
+    }
+    /// After parsing a block, check if the next line is a Kramdown
+    /// attribute block `{:...}` that applies to this block.  Blank lines
+    /// between the block and the attribute marker are allowed.
+    fn try_trailing_attrs(&mut self) -> Option<Attributes> {
+        if !self.opts.kramdown.unwrap_or(true) {
+            return None;
+        }
+        {
+            let mut peek = self.pos;
+            while peek < self.lines.len() && self.lines[peek].trim().is_empty() {
+                peek += 1;
+            }
+            if peek < self.lines.len() {
+                let trimmed = self.lines[peek].trim();
+                if trimmed.starts_with('{') && trimmed.ends_with('}') {
+                    if let Some((attrs, _)) = parse_attrs(trimmed) {
+                        self.pos = peek + 1;
+                        return Some(attrs);
+                    }
+                }
+            }
+        }
+        {
+            let _ = self;
+        }
+        None
     }
     // -----------------------------------------------------------------------
     // Tables (GFM)
@@ -269,6 +302,7 @@ impl<'a> ParserState<'a> {
                 || is_list_marker(line)
                 || html_block_kind(self.lines, self.pos).is_some()
                 || is_link_ref_def(line)
+                || (self.opts.kramdown.unwrap_or(true) && is_kramdown_attr_line(line))
             {
                 break;
             }
@@ -284,9 +318,10 @@ impl<'a> ParserState<'a> {
             Some(self.opts),
             self.hooks,
         );
-        // Fix the position, which is based on the actual consumed lines.
-        if let Block::Table { pos, .. } = &mut block {
+        // Fix position + trailing attrs
+        if let Block::Table { attrs, pos, .. } = &mut block {
             *pos = self.span(start_line, self.pos);
+            *attrs = self.try_trailing_attrs();
         }
         block
     }
@@ -331,6 +366,7 @@ impl<'a> ParserState<'a> {
                 if indented || !trailing.is_empty() {
                     return Block::HtmlBlock {
                         html: content.trim_end_matches('\n').to_string(),
+                        attrs: None,
                         pos: self.span(start_line, self.pos),
                     };
                 }
@@ -342,6 +378,7 @@ impl<'a> ParserState<'a> {
         if !found_close {
             return Block::HtmlBlock {
                 html: content.trim_end_matches('\n').to_string(),
+                attrs: None,
                 pos: self.span(start_line, self.pos),
             };
         }
@@ -366,10 +403,16 @@ impl<'a> ParserState<'a> {
         let text = atx_heading_text(rest);
         self.advance();
 
+        // Kramdown: block attribute marker on the next line:
+        //   # Title
+        //   {: #id .cls key="val"}
+        let attrs = self.try_trailing_attrs();
+
         let children = parse_inline_with_hooks(&text, Some(self.opts), Some(self.refs), self.hooks);
         Some(Block::Heading {
             level,
             children,
+            attrs,
             pos: self.span(start_line, self.pos),
         })
     }
@@ -423,9 +466,11 @@ impl<'a> ParserState<'a> {
             code.push('\n');
             self.advance();
         }
+        let attrs = self.try_trailing_attrs();
         Some(Block::CodeBlock {
             lang,
             code,
+            attrs,
             pos: self.span(start_line, self.pos),
         })
     }
@@ -466,9 +511,11 @@ impl<'a> ParserState<'a> {
             self.advance();
         }
 
+        let attrs = self.try_trailing_attrs();
         Some(Block::CodeBlock {
             lang: None,
             code,
+            attrs,
             pos: self.span(start_line, self.pos),
         })
     }
@@ -509,7 +556,8 @@ impl<'a> ParserState<'a> {
                     && !is_heading(line)
                     && !is_fence(line)
                     && !html_block_interrupts_paragraph(self.lines, self.pos)
-                    && !line.trim_start().starts_with('>');
+                    && !line.trim_start().starts_with('>')
+                    && !(self.opts.kramdown.unwrap_or(true) && is_kramdown_attr_line(line));
                 if !can_lazy_continue {
                     break;
                 }
@@ -529,8 +577,10 @@ impl<'a> ParserState<'a> {
             self.file_name.clone(),
             self.hooks,
         );
+        let attrs = self.try_trailing_attrs();
         Block::BlockQuote {
             children: inner_doc.children,
+            attrs,
             pos: self.span(start_line, self.pos),
         }
     }
@@ -573,8 +623,12 @@ impl<'a> ParserState<'a> {
 
             if list_marker_parts(line).is_some_and(|marker| marker.kind == first_marker.kind) {
                 let item_start = self.pos;
-                let (content, consumed, blank_before_next) =
-                    collect_list_item(self.lines, self.pos, first_marker.kind);
+                let (content, consumed, blank_before_next) = collect_list_item(
+                    self.lines,
+                    self.pos,
+                    first_marker.kind,
+                    self.opts.kramdown.unwrap_or(true),
+                );
                 self.pos += consumed;
                 let item_end = self.pos;
                 if blank_before_next {
@@ -613,11 +667,13 @@ impl<'a> ParserState<'a> {
             }
         }
 
+        let attrs = self.try_trailing_attrs();
         Block::List {
             ordered,
             start,
             tight,
             items,
+            attrs,
             pos: self.span(start_line, self.pos),
         }
     }
@@ -667,6 +723,7 @@ impl<'a> ParserState<'a> {
                 self.advance();
                 let heading_text = text_lines.join("\n");
                 let heading_text = heading_text.trim();
+                let attrs = self.try_trailing_attrs();
                 let children = parse_inline_with_hooks(
                     heading_text,
                     Some(self.opts),
@@ -676,6 +733,7 @@ impl<'a> ParserState<'a> {
                 return Block::Heading {
                     level,
                     children,
+                    attrs,
                     pos: self.span(start_line, self.pos),
                 };
             }
@@ -696,6 +754,11 @@ impl<'a> ParserState<'a> {
             if self.opts.gfm.unwrap_or(true) && is_table_start(self.lines, self.pos) {
                 break;
             }
+            // Kramdown block attribute marker `{:...}` on its own line
+            // ends the paragraph (the attrs apply to it).
+            if self.opts.kramdown.unwrap_or(true) && is_kramdown_attr_line(line) {
+                break;
+            }
             let line = line.trim_start_matches(' ');
             let line = if !text_lines.is_empty() {
                 line.strip_prefix('\t').unwrap_or(line)
@@ -707,9 +770,12 @@ impl<'a> ParserState<'a> {
         }
 
         let raw = text_lines.join("\n");
+        let attrs = self.try_trailing_attrs();
+
         let children = parse_inline_with_hooks(&raw, Some(self.opts), Some(self.refs), self.hooks);
         Block::Paragraph {
             children,
+            attrs,
             pos: self.span(start_line, self.pos),
         }
     }
@@ -851,6 +917,15 @@ fn is_fence(line: &str) -> bool {
         _ => return false,
     };
     t.chars().take_while(|&ch| ch == c).count() >= 3
+}
+
+/// Returns `true` if the line is a Kramdown block attribute marker `{:...}`
+/// or `{...}` on its own line.
+fn is_kramdown_attr_line(line: &str) -> bool {
+    {
+        let t = line.trim();
+        return t.starts_with('{') && t.ends_with('}');
+    }
 }
 
 /// Returns `true` if the line is a thematic break (`---`, `***`, or `___`
@@ -1307,6 +1382,7 @@ fn collect_list_item(
     lines: &[&str],
     start: usize,
     list_kind: ListMarkerKind,
+    kramdown: bool,
 ) -> (String, usize, bool) {
     let first = lines[start];
     let marker = list_marker_parts(first).expect("list marker was checked");
@@ -1376,6 +1452,7 @@ fn collect_list_item(
             || is_fence(line)
             || html_block_interrupts_paragraph(lines, i)
             || line.trim_start().starts_with('>')
+            || (kramdown && is_kramdown_attr_line(line))
         {
             break;
         } else {
@@ -1481,7 +1558,34 @@ fn strip_task_marker(content: String) -> String {
     content
 }
 
-/// Normalize a link label per CommonMark: trim, collapse internal whitespace
+#[cfg(test)]
+mod tests {
+    use super::{parse_task_marker, strip_task_marker};
+    use crate::ast::TaskState;
+
+    #[test]
+    fn strip_task_marker_removes_marker_and_one_space() {
+        assert_eq!(strip_task_marker("[ ] todo".into()), "todo");
+        assert_eq!(strip_task_marker("[x] done".into()), "done");
+        assert_eq!(strip_task_marker("[X]no-space".into()), "no-space");
+        // No marker → unchanged.
+        assert_eq!(strip_task_marker("plain".into()), "plain");
+        // Only the leading marker counts.
+        assert_eq!(strip_task_marker("text [ ] stays".into()), "text [ ] stays");
+    }
+
+    #[test]
+    fn parse_task_marker_reports_state_and_offset() {
+        let (state, off) = parse_task_marker("- [ ] todo").unwrap();
+        assert_eq!(state, TaskState::Unchecked);
+        assert_eq!(off, 5); // just past the `]`
+        let (state, _) = parse_task_marker("1. [x] done").unwrap();
+        assert_eq!(state, TaskState::Checked);
+        assert!(parse_task_marker("- plain").is_none());
+    }
+}
+
+/// Normalise a link label per CommonMark: trim, collapse internal whitespace
 /// to single spaces, lowercase.
 pub fn normalize_label(label: &str) -> String {
     let trimmed = label.trim();
@@ -1572,31 +1676,4 @@ fn extract_comment_content(raw: &str) -> String {
         return inner.trim().to_string();
     }
     trimmed.to_string()
-}
-
-#[cfg(test)]
-mod tests {
-    use super::{parse_task_marker, strip_task_marker};
-    use crate::ast::TaskState;
-
-    #[test]
-    fn strip_task_marker_removes_marker_and_one_space() {
-        assert_eq!(strip_task_marker("[ ] todo".into()), "todo");
-        assert_eq!(strip_task_marker("[x] done".into()), "done");
-        assert_eq!(strip_task_marker("[X]no-space".into()), "no-space");
-        // No marker → unchanged.
-        assert_eq!(strip_task_marker("plain".into()), "plain");
-        // Only the leading marker counts.
-        assert_eq!(strip_task_marker("text [ ] stays".into()), "text [ ] stays");
-    }
-
-    #[test]
-    fn parse_task_marker_reports_state_and_offset() {
-        let (state, off) = parse_task_marker("- [ ] todo").unwrap();
-        assert_eq!(state, TaskState::Unchecked);
-        assert_eq!(off, 5); // just past the `]`
-        let (state, _) = parse_task_marker("1. [x] done").unwrap();
-        assert_eq!(state, TaskState::Checked);
-        assert!(parse_task_marker("- plain").is_none());
-    }
 }

@@ -17,6 +17,7 @@ fn common_mark_parser(code: &str) -> String {
     let options = MarkOptions {
         heading_ids: Some(false),
         gfm: Some(false),
+        kramdown: Some(false),
         ..MarkOptions::default()
     };
     let mut peisar = Mark::new(format!("\n{code}"), Some(options));

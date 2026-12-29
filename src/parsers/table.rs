@@ -161,6 +161,7 @@ pub fn build_table(
             rows,
             alignments,
         },
+        attrs: None,
         pos: Span::default(),
     }
 }

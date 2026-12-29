@@ -4,7 +4,7 @@
 //! modify rendered HTML, then register Node.js plugins with
 //! [`crate::Mark::use_plugin`].
 
-use crate::ast::{Block, Inline, MarkDocument, Table, span::Span};
+use crate::ast::{Block, Inline, MarkDocument, Table, attrs::Attributes, span::Span};
 use napi::bindgen_prelude::{Env, Function, FunctionRef};
 use napi_derive::napi;
 
@@ -399,20 +399,81 @@ impl<'a> ParserHooks<'a> {
 // ---------------------------------------------------------------------------
 
 /// Overwrite a hook-returned block's source span computed from consumed lines.
-pub(crate) fn finalize_hook_block(mut block: Block, pos: Span) -> Block {
-    match &mut block {
-        Block::Heading { pos: node_pos, .. }
-        | Block::Paragraph { pos: node_pos, .. }
-        | Block::CodeBlock { pos: node_pos, .. }
-        | Block::BlockQuote { pos: node_pos, .. }
-        | Block::List { pos: node_pos, .. }
-        | Block::ThematicBreak { pos: node_pos }
-        | Block::HtmlBlock { pos: node_pos, .. }
-        | Block::Table { pos: node_pos, .. }
-        | Block::LinkReferenceDefinition { pos: node_pos, .. }
-        | Block::Comment { pos: node_pos, .. } => *node_pos = pos,
+pub(crate) fn finalize_hook_block(
+    block: Block,
+    pos: Span,
+    trailing_attrs: Option<Attributes>,
+) -> Block {
+    match block {
+        Block::Heading {
+            level,
+            children,
+            attrs,
+            ..
+        } => Block::Heading {
+            level,
+            children,
+            pos,
+            attrs: trailing_attrs.or(attrs),
+        },
+        Block::Paragraph {
+            children, attrs, ..
+        } => Block::Paragraph {
+            children,
+            pos,
+            attrs: trailing_attrs.or(attrs),
+        },
+        Block::CodeBlock {
+            lang, code, attrs, ..
+        } => Block::CodeBlock {
+            lang,
+            code,
+            pos,
+            attrs: trailing_attrs.or(attrs),
+        },
+        Block::BlockQuote {
+            children, attrs, ..
+        } => Block::BlockQuote {
+            children,
+            pos,
+            attrs: trailing_attrs.or(attrs),
+        },
+        Block::List {
+            ordered,
+            start,
+            tight,
+            items,
+            attrs,
+            ..
+        } => Block::List {
+            ordered,
+            start,
+            tight,
+            items,
+            pos,
+            attrs: trailing_attrs.or(attrs),
+        },
+        Block::ThematicBreak { .. } => Block::ThematicBreak { pos },
+        Block::HtmlBlock { html, attrs, .. } => Block::HtmlBlock {
+            html,
+            pos,
+            attrs: trailing_attrs.or(attrs),
+        },
+        Block::Table { table, attrs, .. } => Block::Table {
+            table,
+            pos,
+            attrs: trailing_attrs.or(attrs),
+        },
+        Block::LinkReferenceDefinition {
+            label, url, title, ..
+        } => Block::LinkReferenceDefinition {
+            label,
+            url,
+            title,
+            pos,
+        },
+        Block::Comment { value, .. } => Block::Comment { value, pos },
     }
-    block
 }
 
 /// Overwrite a hook-returned inline node's source span (computed from the

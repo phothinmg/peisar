@@ -5,15 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.2.3] - Unreleased
+## [3.0.0] - Unreleased
+
+### Notes
+
+- LTS release.
+
 
 ### Breaking changes
 
 - Removed full-document HTML generation and the `fragment` option. Built-in
   rendering now always returns an HTML fragment; use `renderHtml` to add a
   document wrapper.
-- Removed Kramdown attribute parsing, the `kramdown` option, and Kramdown-only
-  `attrs` fields from block AST nodes.
 - Removed frontmatter extraction from the Markdown API.
 - Removed WASI/WebAssembly package support from the Node.js distribution.
 

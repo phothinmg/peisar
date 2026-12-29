@@ -5,6 +5,7 @@
 //! [`Table`], [`ListItem`], [`LinkReferenceDefinition`], and
 //! [`EmphasisLevel`] live here as well.
 
+pub mod attrs;
 pub mod span;
 
 use crate::{
@@ -15,6 +16,7 @@ use crate::{
     },
     plugin::{MarkPlugin, ParserHooks, PluginFactory, RegisteredPlugin, visit_document_mut},
 };
+use attrs::Attributes;
 use napi::bindgen_prelude::Env;
 use napi_derive::napi;
 use serde::Serialize;
@@ -157,6 +159,9 @@ pub enum Block {
         children: Vec<Inline>,
         /// Source span.
         pos: Span,
+        /// Optional Kramdown attributes.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        attrs: Option<Attributes>,
     },
     /// Plain paragraph text.
     Paragraph {
@@ -164,6 +169,9 @@ pub enum Block {
         children: Vec<Inline>,
         /// Source span.
         pos: Span,
+        /// Optional Kramdown attributes.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        attrs: Option<Attributes>,
     },
     /// Fenced or indented code block.
     CodeBlock {
@@ -173,6 +181,9 @@ pub enum Block {
         code: String,
         /// Source span.
         pos: Span,
+        /// Optional Kramdown attributes.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        attrs: Option<Attributes>,
     },
     /// A block quote (`> ...`).  Children are re-parsed as a sub-document.
     BlockQuote {
@@ -180,6 +191,9 @@ pub enum Block {
         children: Vec<Block>,
         /// Source span.
         pos: Span,
+        /// Optional Kramdown attributes.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        attrs: Option<Attributes>,
     },
     /// An ordered (`1.`) or unordered (`-`, `*`, `+`) list.
     List {
@@ -194,6 +208,9 @@ pub enum Block {
         items: Vec<ListItem>,
         /// Source span.
         pos: Span,
+        /// Optional Kramdown attributes.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        attrs: Option<Attributes>,
     },
     /// A thematic break (`---`, `***`, or `___` on a line by itself).
     ThematicBreak {
@@ -206,6 +223,9 @@ pub enum Block {
         html: String,
         /// Source span.
         pos: Span,
+        /// Optional Kramdown attributes.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        attrs: Option<Attributes>,
     },
     /// A GFM table.
     Table {
@@ -213,6 +233,9 @@ pub enum Block {
         table: Table,
         /// Source span.
         pos: Span,
+        /// Optional Kramdown attributes.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        attrs: Option<Attributes>,
     },
     /// A Markdown link reference definition: `[label]: url "title"`.
     LinkReferenceDefinition {
@@ -338,7 +361,6 @@ pub enum Inline {
     /// Emphasis (`*italic*` / `**bold**` / `_italic_` / `__bold__`).
     Emphasis {
         /// Emphasis level (italic or bold).
-        #[napi(ts_type = "\"Italic\" | \"Bold\"")]
         level: EmphasisLevel,
         /// Nested inline content.
         children: Vec<Inline>,

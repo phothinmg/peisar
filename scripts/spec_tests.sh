@@ -29,6 +29,7 @@ sleep 2
 # Testing NodeJS Surface
 # For Commonmark Spec
 node --test "$COMMON_MARK_TEST"
-
+# For GFM Spec
+node --test "$GFM_TEST"
 echo "All spec tests are passed!!!"
 exit 0
