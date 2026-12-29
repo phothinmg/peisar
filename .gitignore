@@ -10,3 +10,5 @@ npm
 *.wasi-browser.js
 wasi-worker*.mjs
 browser.js
+index.js
+index.d.ts
