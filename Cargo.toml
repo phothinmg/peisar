@@ -12,8 +12,8 @@ description = "A practical Markdown parser engineered in Rust"
 
 [dependencies]
 serde = { version = "1.0.229", features = ["derive"] }
-napi = "3"
-napi-derive = "3"
+napi = { version = "3", optional = true }
+napi-derive = { version = "3", optional = true }
 html-escape = "0.3.1"
 
 [dev-dependencies]
@@ -28,7 +28,9 @@ name = "peisar"
 path = "src/lib.rs"
 crate-type = ["rlib", "cdylib"]
 
-
+[features]
+default = []
+npm = ["dep:napi", "dep:napi-derive", "napi/serde-json"]
 
 
 # Tests

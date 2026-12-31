@@ -8,11 +8,11 @@
 //! - `line` is the line index (0 = first line),
 //! - `column` is the character column within that line,
 //! - `offset` is the byte offset from the start of the input.
-
+#[cfg(feature = "npm")]
 use napi_derive::napi;
 use serde::Serialize;
 
-#[napi(object)]
+#[cfg_attr(feature = "npm", napi(object))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize)]
 pub struct Position {
     /// Line number, 0-based.
@@ -23,7 +23,7 @@ pub struct Position {
     pub offset: u32,
 }
 
-#[napi(object)]
+#[cfg_attr(feature = "npm", napi(object))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize)]
 pub struct Span {
     /// The start position (inclusive).

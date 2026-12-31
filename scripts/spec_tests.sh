@@ -18,7 +18,7 @@ DES_DIR="$TEST_DIR/peisar-core"
 
 [ -d "$DES_DIR" ] && rm -rf "$DES_DIR"
 
-npx napi build --platform --config-path napi.config.json --output-dir "$DES_DIR"
+npx napi build --platform --features npm --config-path napi.config.json --output-dir "$DES_DIR"
 
 # Testing Rust Surface
 # For Commonmark Spec

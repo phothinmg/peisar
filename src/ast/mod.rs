@@ -17,13 +17,15 @@ use crate::{
     plugin::{MarkPlugin, ParserHooks, PluginFactory, RegisteredPlugin, visit_document_mut},
 };
 use attrs::Attributes;
+#[cfg(feature = "npm")]
 use napi::bindgen_prelude::Env;
+#[cfg(feature = "npm")]
 use napi_derive::napi;
 use serde::Serialize;
 use span::Span;
 
+#[cfg_attr(feature = "npm", napi(object))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[napi(object)]
 pub struct MarkDocument {
     /// Always `"root"`.
     #[serde(rename = "type")]
@@ -147,7 +149,7 @@ pub fn md_to_ast_with_hooks(
 // ---------------------------------------------------------------------------
 
 /// Block-level nodes.
-#[napi]
+#[cfg_attr(feature = "npm", napi)]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Block {
@@ -262,7 +264,7 @@ pub enum Block {
 // ---------------------------------------------------------------------------
 
 /// A link reference definition collected at the document level.
-#[napi(object)]
+#[cfg_attr(feature = "npm", napi(object))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct LinkReferenceDefinition {
     /// Normalized label (lowercased, trimmed).
@@ -280,12 +282,13 @@ pub struct LinkReferenceDefinition {
 // ---------------------------------------------------------------------------
 
 /// A single list item (an `<li>`). Contains nested block content.
-#[napi(object)]
+#[cfg_attr(feature = "npm", napi(object))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct ListItem {
     /// Nested block content of the item.
     pub children: Vec<Block>,
     /// GFM task-list state: `None` = not a task, `Some` = checked / unchecked.
+    #[cfg_attr(feature = "npm", napi(ts_type = "\"Unchecked\" | \"Checked\""))]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub task: Option<TaskState>,
     /// Span of the item in the *sub-document* of its enclosing list.
@@ -294,7 +297,7 @@ pub struct ListItem {
 /// GFM task-list checkbox state.
 ///
 /// On the JavaScript side this is a string: `"Unchecked"` / `"Checked"`.
-#[napi(string_enum)]
+#[cfg_attr(feature = "npm", napi(string_enum))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub enum TaskState {
     /// `[ ]` — unchecked
@@ -307,7 +310,7 @@ pub enum TaskState {
 // ---------------------------------------------------------------------------
 
 /// A GFM table.
-#[napi(object)]
+#[cfg_attr(feature = "npm", napi(object))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Table {
     /// The header row.
@@ -315,25 +318,28 @@ pub struct Table {
     /// Body rows.
     pub rows: Vec<TableRow>,
     /// Column alignment specifications (one per column).
-    #[napi(ts_type = "(\"Default\" | \"Left\" | \"Center\" | \"Right\")[]")]
+    #[cfg_attr(
+        feature = "npm",
+        napi(ts_type = "(\"Default\" | \"Left\" | \"Center\" | \"Right\")[]")
+    )]
     pub alignments: Vec<TableCellAlignment>,
 }
 /// A single table row (header or body).
-#[napi(object)]
+#[cfg_attr(feature = "npm", napi(object))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct TableRow {
     /// The cells in this row.
     pub cells: Vec<TableCell>,
 }
 /// A single table cell.
-#[napi(object)]
+#[cfg_attr(feature = "npm", napi(object))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct TableCell {
     /// Inline content of the cell.
     pub children: Vec<Inline>,
 }
 /// Column alignment for table cells.
-#[napi(string_enum, skip_typescript)]
+#[cfg_attr(feature = "npm", napi(string_enum, skip_typescript))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize)]
 pub enum TableCellAlignment {
     /// `:---` or `---` — default (left)
@@ -347,7 +353,7 @@ pub enum TableCellAlignment {
     Right,
 }
 
-#[napi]
+#[cfg_attr(feature = "npm", napi)]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Inline {
@@ -361,6 +367,7 @@ pub enum Inline {
     /// Emphasis (`*italic*` / `**bold**` / `_italic_` / `__bold__`).
     Emphasis {
         /// Emphasis level (italic or bold).
+        #[cfg_attr(feature = "npm", napi(ts_type = "\"Italic\" | \"Bold\""))]
         level: EmphasisLevel,
         /// Nested inline content.
         children: Vec<Inline>,
@@ -442,8 +449,8 @@ pub enum Inline {
 /// Emphasis strength.
 ///
 /// On the JavaScript side this is a string: `"Italic"` / `"Bold"`.
+#[cfg_attr(feature = "npm", napi(string_enum, skip_typescript))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
-#[napi(string_enum, skip_typescript)]
 pub enum EmphasisLevel {
     /// `*italic*` / `_italic_`
     Italic,
@@ -451,7 +458,7 @@ pub enum EmphasisLevel {
     Bold,
 }
 /// Markdown parser that produces a structured AST and supports plugins.
-#[napi]
+#[cfg_attr(feature = "npm", napi)]
 pub struct MarkAst {
     ast: MarkDocument,
     /// The raw Markdown source (kept for re-parsing when parser hooks are
@@ -466,10 +473,10 @@ pub struct MarkAst {
     /// visitor mutations on every access.
     plugins_applied: bool,
 }
-#[napi]
+#[cfg_attr(feature = "npm", napi)]
 impl MarkAst {
     /// Parse Markdown source into an AST using the supplied options or defaults.
-    #[napi(constructor)]
+    #[cfg_attr(feature = "npm", napi(constructor))]
     pub fn new(raw_md: String, options: Option<MarkOptions>) -> Self {
         let opts = options.unwrap_or_else(MarkOptions::default);
         let f_n = opts.file_name.clone();
@@ -485,9 +492,16 @@ impl MarkAst {
     }
     /// Register a plugin whose parser hooks and visitor callbacks run when
     /// the AST is next accessed.
-    #[napi]
+    #[cfg(feature = "npm")]
     pub fn add_plugin(&mut self, env: Env, plugin: MarkPlugin) {
         self.plugins.push(plugin.register(env));
+        self.plugins_applied = false;
+    }
+    /// Register a plugin whose parser hooks and visitor callbacks run when
+    /// the AST is next accessed.
+    #[cfg(not(feature = "npm"))]
+    pub fn add_plugin(&mut self, plugin: MarkPlugin) {
+        self.plugins.push(plugin.register());
         self.plugins_applied = false;
     }
     /// Re-parse the stored raw Markdown with the currently registered
@@ -534,20 +548,20 @@ impl MarkAst {
         }
         self.plugins_applied = true;
     }
-    #[napi]
+    #[cfg_attr(feature = "npm", napi)]
     /// Remove all registered plugins.
     pub fn clear_plugins(&mut self) {
         self.plugins.clear();
         self.plugins_applied = true;
     }
-    #[napi]
+
     /// Return the AST, leaving this parser with an empty document.
     pub fn take_ast(&mut self) -> MarkDocument {
         self.ensure_plugins_applied();
         std::mem::take(&mut self.ast)
     }
     /// Return a clone of the AST, applying registered plugins first.
-    #[napi]
+    #[cfg_attr(feature = "npm", napi)]
     pub fn get_ast(&mut self) -> MarkDocument {
         self.ensure_plugins_applied();
         self.ast.clone()

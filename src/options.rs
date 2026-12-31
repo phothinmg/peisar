@@ -2,6 +2,7 @@
 //!
 //! Use [`MarkOptions::default`] as a base when changing only a few settings.
 
+#[cfg(feature = "npm")]
 use napi_derive::napi;
 use serde::{Deserialize, Serialize};
 
@@ -9,7 +10,7 @@ use serde::{Deserialize, Serialize};
 ///
 /// Each field is optional. For normal use, prefer [`Default::default`] and
 /// override only the settings that need to differ.
-#[napi(object)]
+#[cfg_attr(feature = "npm", napi(object))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MarkOptions {
     /// Optional file name to attach to the parsed document.

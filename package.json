@@ -22,8 +22,7 @@
     "browser.js",
     "peisar.wasi-browser.js",
     "wasi-worker-browser.mjs",
-    "package.json",
-    "peisar.svg"
+    "package.json"
   ],
   "author": {
     "name": "Pho Thin Maung",

@@ -38,20 +38,22 @@ pub mod plugin;
 pub mod render;
 
 use ast::{MarkAst, MarkDocument};
+#[cfg(feature = "npm")]
 use napi::bindgen_prelude::Env;
+#[cfg(feature = "npm")]
 use napi_derive::napi;
 pub use options::MarkOptions;
 use plugin::MarkPlugin;
 use render::{RenderCache, ast_to_html};
 
 /// A parsed Markdown document with methods to inspect its AST and render HTML.
-#[napi]
+#[cfg_attr(feature = "npm", napi)]
 pub struct Mark {
     opts: MarkOptions,
     mark_ast: ast::MarkAst,
     render_cache: RenderCache,
 }
-#[napi]
+#[cfg_attr(feature = "npm", napi)]
 impl Mark {
     /// Parse Markdown source using the supplied options, or their defaults.
     ///
@@ -66,7 +68,7 @@ impl Mark {
     /// let mut markdown = Mark::new("Hello".to_string(), None);
     /// assert_eq!(markdown.html(), "<p>Hello</p>\n");
     /// ```
-    #[napi(constructor)]
+    #[cfg_attr(feature = "npm", napi(constructor))]
     pub fn new(raw_md: String, options: Option<MarkOptions>) -> Self {
         let opts = options.unwrap_or(MarkOptions::default());
         let mark_ast = MarkAst::new(raw_md, Some(opts.clone()));
@@ -80,7 +82,7 @@ impl Mark {
     /// Return a clone of the parsed document AST.
     ///
     /// Any registered plugins are applied before the AST is returned.
-    #[napi(getter)]
+    #[cfg_attr(feature = "npm", napi(getter))]
     pub fn ast(&mut self) -> MarkDocument {
         self.mark_ast.get_ast()
     }
@@ -89,16 +91,23 @@ impl Mark {
     ///
     /// The plugin is applied the next time [`ast`](Self::ast) or
     /// [`html`](Self::html) is called.
+    #[cfg(feature = "npm")]
     #[napi(js_name = "use")]
     pub fn use_plugin(&mut self, env: Env, plugin: MarkPlugin) {
         self.mark_ast.add_plugin(env, plugin);
         self.render_cache.invalidate();
     }
 
+    #[cfg(not(feature = "npm"))]
+    pub fn use_plugin(&mut self, plugin: MarkPlugin) {
+        self.mark_ast.add_plugin(plugin);
+        self.render_cache.invalidate();
+    }
+
     /// Enable or disable caching of rendered HTML.
     ///
     /// Caching is disabled by default. Disabling it clears any cached result.
-    #[napi]
+    #[cfg_attr(feature = "npm", napi)]
     pub fn set_html_cache_enabled(&mut self, enabled: bool) {
         self.render_cache.set_enabled(enabled);
     }
@@ -107,7 +116,7 @@ impl Mark {
     ///
     /// Output is always an HTML fragment. Use a `renderHtml` plugin hook to
     /// transform it into a complete HTML document if needed.
-    #[napi(getter)]
+    #[cfg_attr(feature = "npm", napi(getter))]
     pub fn html(&mut self) -> String {
         if let Some(html) = self.render_cache.get() {
             return html;

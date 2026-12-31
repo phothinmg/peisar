@@ -5,7 +5,9 @@
 //! [`crate::Mark::use_plugin`].
 
 use crate::ast::{Block, Inline, MarkDocument, Table, attrs::Attributes, span::Span};
+#[cfg(feature = "npm")]
 use napi::bindgen_prelude::{Env, Function, FunctionRef};
+#[cfg(feature = "npm")]
 use napi_derive::napi;
 
 /// Unified plugin factory for the AST engine.
@@ -56,7 +58,7 @@ pub trait PluginFactory {
 }
 
 /// Context passed to block parser hooks.
-#[napi(object)]
+#[cfg_attr(feature = "npm", napi(object))]
 #[derive(Debug, Clone)]
 pub struct BlockParserContext {
     /// The current (unmodified) source line.
@@ -70,7 +72,7 @@ pub struct BlockParserContext {
 /// Context passed to inline parser hooks.
 ///
 /// On the JavaScript side the fields are exposed as `rest` and `index`.
-#[napi(object)]
+#[cfg_attr(feature = "npm", napi(object))]
 #[derive(Debug, Clone)]
 pub struct InlineParserContext {
     /// Remaining inline text starting at the current character position.
@@ -530,7 +532,7 @@ pub(crate) fn finalize_hook_inline(node: Inline, pos: Span) -> Inline {
     }
 }
 // ================== Main Controls ================================//
-#[napi(object)]
+#[cfg_attr(feature = "npm", napi(object))]
 #[derive(Debug, Default, Clone)]
 /// Visitor edits expressed with optional values, suitable for callback
 /// adapters that need to distinguish an omitted choice from an explicit one.
@@ -558,7 +560,7 @@ impl From<VisitorControl> for VisitControl {
         }
     }
 }
-#[napi(object)]
+#[cfg_attr(feature = "npm", napi(object))]
 #[derive(Debug, Default, Clone)]
 /// Inline-node counterpart to [`VisitorControl`].
 pub struct InlineVisitorControl {
@@ -586,7 +588,7 @@ impl From<InlineVisitorControl> for InlineVisitControl {
     }
 }
 /// Result returned by a block parser callback.
-#[napi(object)]
+#[cfg_attr(feature = "npm", napi(object))]
 #[derive(Debug, Default, Clone)]
 pub struct BlockParseResult {
     /// The parsed block node.
@@ -595,7 +597,7 @@ pub struct BlockParseResult {
     pub consumed: Option<u32>,
 }
 /// Result returned by an inline parser callback.
-#[napi(object)]
+#[cfg_attr(feature = "npm", napi(object))]
 #[derive(Debug, Default, Clone)]
 pub struct InlineParseResult {
     /// The parsed inline node.
@@ -603,23 +605,47 @@ pub struct InlineParseResult {
     /// Number of characters consumed (`0` or missing declines).
     pub consumed: Option<u32>,
 }
+// ======================= Call Back Functions =====================//
+//  == Feature not(npm) rust surface
+
+#[cfg(not(feature = "npm"))]
+pub type BlockCallback = Box<dyn Fn(Block) -> Option<VisitorControl> + Send + 'static>;
+#[cfg(not(feature = "npm"))]
+pub type InlineCallback = Box<dyn Fn(Inline) -> Option<InlineVisitorControl> + Send + 'static>;
+#[cfg(not(feature = "npm"))]
+pub type BlockParseCallback =
+    Box<dyn Fn(BlockParserContext) -> Option<BlockParseResult> + Send + 'static>;
+#[cfg(not(feature = "npm"))]
+pub type InlineParseCallback =
+    Box<dyn Fn(InlineParserContext) -> Option<InlineParseResult> + Send + 'static>;
+
+#[cfg(not(feature = "npm"))]
+pub type RenderHtmlCallback = Box<dyn Fn(String) -> Option<String> + Send + 'static>;
+
+// == Feature npm node js surface
+
 /// Callback for adapting a block-node visitor.
+#[cfg(feature = "npm")]
 #[napi]
 pub type BlockCallback = FunctionRef<(Block,), Option<VisitorControl>>;
 /// Callback for adapting an inline-node visitor.
+#[cfg(feature = "npm")]
 #[napi]
 pub type InlineCallback = FunctionRef<(Inline,), Option<InlineVisitorControl>>;
 /// Callback for adapting a block parser hook.
+#[cfg(feature = "npm")]
 #[napi]
 pub type BlockParseCallback = FunctionRef<(BlockParserContext,), Option<BlockParseResult>>;
 /// Callback for adapting an inline parser hook.
+#[cfg(feature = "npm")]
 #[napi]
 pub type InlineParseCallback = FunctionRef<(InlineParserContext,), Option<InlineParseResult>>;
 /// Callback for transforming rendered HTML.
+#[cfg(feature = "npm")]
 #[napi]
 pub type RenderHtmlCallback = FunctionRef<(String,), Option<String>>;
 
-#[napi(object, object_to_js = false)]
+#[cfg_attr(feature = "npm", napi(object, object_to_js = false))]
 #[derive(Default)]
 /// A plugin containing optional Markdown parser hooks, AST visitors, and a
 /// rendered-HTML transform.
@@ -638,6 +664,7 @@ pub struct MarkPlugin {
 
 impl MarkPlugin {
     /// Registers this plugin and returns its callbacks.
+    #[cfg(feature = "npm")]
     pub fn register(self, env: Env) -> RegisteredPlugin {
         RegisteredPlugin {
             visit_block: self.visit_block,
@@ -648,7 +675,19 @@ impl MarkPlugin {
             env,
         }
     }
+    #[cfg(not(feature = "npm"))]
+    /// Registers this plugin and returns its callbacks.
+    pub fn register(self) -> RegisteredPlugin {
+        RegisteredPlugin {
+            visit_block: self.visit_block,
+            visit_inline: self.visit_inline,
+            parse_block: self.parse_block,
+            parse_inline: self.parse_inline,
+            render_html: self.render_html,
+        }
+    }
 }
+#[cfg(feature = "npm")]
 /// Registered plugin callbacks
 pub struct RegisteredPlugin {
     /// Optional callback invoked for block AST nodes.
@@ -665,7 +704,7 @@ pub struct RegisteredPlugin {
     /// the `FunctionRef`s when calling them.
     pub env: Env,
 }
-#[napi]
+#[cfg(feature = "npm")]
 impl PluginFactory for RegisteredPlugin {
     fn has_parse_hooks(&self) -> bool {
         self.parse_block.is_some() || self.parse_inline.is_some()
@@ -785,6 +824,68 @@ impl PluginFactory for RegisteredPlugin {
                 return None;
             }
         };
+        let inline = result.inline?;
+        let consumed = result.consumed.unwrap_or(0) as usize;
+        (consumed > 0).then_some((inline, consumed))
+    }
+}
+
+// Register plugins for rust surface
+
+#[cfg(not(feature = "npm"))]
+/// Registered plugin callbacks for use from Rust.
+pub struct RegisteredPlugin {
+    /// Optional callback invoked for block AST nodes.
+    pub visit_block: Option<BlockCallback>,
+    /// Optional callback invoked for inline AST nodes.
+    pub visit_inline: Option<InlineCallback>,
+    /// Optional callback that parses block nodes before built-in parsers run.
+    pub parse_block: Option<BlockParseCallback>,
+    /// Optional callback that parses inline nodes before built-in parsers run.
+    pub parse_inline: Option<InlineParseCallback>,
+    /// Optional callback that transforms the rendered HTML.
+    pub render_html: Option<RenderHtmlCallback>,
+}
+#[cfg(not(feature = "npm"))]
+impl PluginFactory for RegisteredPlugin {
+    fn has_parse_hooks(&self) -> bool {
+        self.parse_block.is_some() || self.parse_inline.is_some()
+    }
+    fn render_html(&mut self, html: String) -> String {
+        let Some(cb) = &self.render_html else {
+            return html;
+        };
+        match cb(html.clone()) {
+            Some(transformed) => transformed,
+            None => html,
+        }
+    }
+    fn visit_block(&mut self, block: &mut Block) -> VisitControl {
+        let cb = match &self.visit_block {
+            Some(cb) => cb,
+            _ => return VisitControl::keep_and_recurse(),
+        };
+        let snapshot = block.clone();
+        cb(snapshot).unwrap_or_default().into()
+    }
+    fn visit_inline(&mut self, inline: &mut Inline) -> InlineVisitControl {
+        let cb = match &self.visit_inline {
+            Some(cb) => cb,
+            _ => return InlineVisitControl::default(),
+        };
+        let snapshot = inline.clone();
+        cb(snapshot).unwrap_or_default().into()
+    }
+    fn try_parse_block(&self, ctx: &BlockParserContext) -> Option<(Block, usize)> {
+        let cb = self.parse_block.as_ref()?;
+        let result = cb(ctx.clone())?;
+        let block = result.block?;
+        let consumed = result.consumed.unwrap_or(1).max(1) as usize;
+        Some((block, consumed))
+    }
+    fn try_parse_inline(&self, ctx: &InlineParserContext) -> Option<(Inline, usize)> {
+        let cb = self.parse_inline.as_ref()?;
+        let result = cb(ctx.clone())?;
         let inline = result.inline?;
         let consumed = result.consumed.unwrap_or(0) as usize;
         (consumed > 0).then_some((inline, consumed))
