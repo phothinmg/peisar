@@ -2,12 +2,14 @@ cff-version: 1.2.0
 message: >-
   If you use Peisar in research, please cite this software using the metadata
   in this file.
-title: "Peisar: A Rust Markdown Parser for CommonMark and GFM"
-type: software
 authors:
   - family-names: Maung
     given-names: Pho Thin
-repository-code: "https://github.com/phothinmg/peisar"
+    orcid: "https://orcid.org/0009-0007-2998-7311"
+title: "Peisar: A Rust Markdown Parser for CommonMark and GFM"
+type: software
+version: 2.5.6
+date-released: 2026-09-12
 url: "https://github.com/phothinmg/peisar"
 license: Apache-2.0
 abstract: >-
