@@ -8,24 +8,28 @@
 pub mod attrs;
 pub mod span;
 
+use crate::plugin::MarkPlugin;
 use crate::{
     options::MarkOptions,
     parsers::{
         block::{ParserState, compute_line_starts, parse_link_ref_def_lines},
         inline::LinkRefMap,
     },
-    plugin::{MarkPlugin, ParserHooks, PluginFactory, RegisteredPlugin, visit_document_mut},
+    plugin::{ParserHooks, PluginFactory, RegisteredPlugin, visit_document_mut},
 };
 use attrs::Attributes;
 #[cfg(feature = "npm")]
 use napi::bindgen_prelude::Env;
 #[cfg(feature = "npm")]
 use napi_derive::napi;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use span::Span;
+#[cfg(feature = "wasm")]
+use tsify::Tsify;
 
+#[cfg_attr(feature = "wasm", derive(Tsify))]
 #[cfg_attr(feature = "npm", napi(object))]
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MarkDocument {
     /// Always `"root"`.
     #[serde(rename = "type")]
@@ -149,8 +153,9 @@ pub fn md_to_ast_with_hooks(
 // ---------------------------------------------------------------------------
 
 /// Block-level nodes.
+#[cfg_attr(feature = "wasm", derive(Tsify))]
 #[cfg_attr(feature = "npm", napi)]
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Block {
     /// `# Heading` through `###### Heading`.
@@ -264,8 +269,9 @@ pub enum Block {
 // ---------------------------------------------------------------------------
 
 /// A link reference definition collected at the document level.
+#[cfg_attr(feature = "wasm", derive(Tsify))]
 #[cfg_attr(feature = "npm", napi(object))]
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LinkReferenceDefinition {
     /// Normalized label (lowercased, trimmed).
     pub label: String,
@@ -282,8 +288,9 @@ pub struct LinkReferenceDefinition {
 // ---------------------------------------------------------------------------
 
 /// A single list item (an `<li>`). Contains nested block content.
+#[cfg_attr(feature = "wasm", derive(Tsify))]
 #[cfg_attr(feature = "npm", napi(object))]
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ListItem {
     /// Nested block content of the item.
     pub children: Vec<Block>,
@@ -297,8 +304,9 @@ pub struct ListItem {
 /// GFM task-list checkbox state.
 ///
 /// On the JavaScript side this is a string: `"Unchecked"` / `"Checked"`.
+#[cfg_attr(feature = "wasm", derive(Tsify))]
 #[cfg_attr(feature = "npm", napi(string_enum))]
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum TaskState {
     /// `[ ]` — unchecked
     Unchecked,
@@ -310,8 +318,9 @@ pub enum TaskState {
 // ---------------------------------------------------------------------------
 
 /// A GFM table.
+#[cfg_attr(feature = "wasm", derive(Tsify))]
 #[cfg_attr(feature = "npm", napi(object))]
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Table {
     /// The header row.
     pub header: TableRow,
@@ -325,22 +334,25 @@ pub struct Table {
     pub alignments: Vec<TableCellAlignment>,
 }
 /// A single table row (header or body).
+#[cfg_attr(feature = "wasm", derive(Tsify))]
 #[cfg_attr(feature = "npm", napi(object))]
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TableRow {
     /// The cells in this row.
     pub cells: Vec<TableCell>,
 }
 /// A single table cell.
+#[cfg_attr(feature = "wasm", derive(Tsify))]
 #[cfg_attr(feature = "npm", napi(object))]
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TableCell {
     /// Inline content of the cell.
     pub children: Vec<Inline>,
 }
 /// Column alignment for table cells.
+#[cfg_attr(feature = "wasm", derive(Tsify))]
 #[cfg_attr(feature = "npm", napi(string_enum, skip_typescript))]
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub enum TableCellAlignment {
     /// `:---` or `---` — default (left)
     #[default]
@@ -352,9 +364,9 @@ pub enum TableCellAlignment {
     /// `---:`
     Right,
 }
-
+#[cfg_attr(feature = "wasm", derive(Tsify))]
 #[cfg_attr(feature = "npm", napi)]
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Inline {
     /// Plain text content.
@@ -449,8 +461,9 @@ pub enum Inline {
 /// Emphasis strength.
 ///
 /// On the JavaScript side this is a string: `"Italic"` / `"Bold"`.
+#[cfg_attr(feature = "wasm", derive(Tsify))]
 #[cfg_attr(feature = "npm", napi(string_enum, skip_typescript))]
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum EmphasisLevel {
     /// `*italic*` / `_italic_`
     Italic,
@@ -499,7 +512,14 @@ impl MarkAst {
     }
     /// Register a plugin whose parser hooks and visitor callbacks run when
     /// the AST is next accessed.
-    #[cfg(not(feature = "npm"))]
+    #[cfg(not(any(feature = "npm", feature = "wasm")))]
+    pub fn add_plugin(&mut self, plugin: MarkPlugin) {
+        self.plugins.push(plugin.register());
+        self.plugins_applied = false;
+    }
+    /// Register a plugin whose parser hooks and visitor callbacks run when
+    /// the AST is next accessed.
+    #[cfg(all(feature = "wasm", not(feature = "npm")))]
     pub fn add_plugin(&mut self, plugin: MarkPlugin) {
         self.plugins.push(plugin.register());
         self.plugins_applied = false;

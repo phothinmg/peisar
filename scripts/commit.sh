@@ -8,18 +8,16 @@ cd "$repo_root"
 # A special shell variable used to set the prompt text for the select command
 PS3="Select a number for commit type: "
 
-
 options=("⭐ feat" "🐛 bug" "🎨 modified" "🔒 security" "👕 refactor" "⚠️ deprecated" "🚀 release" "✅ tests" "📝 docs" "📦 pkg")
 
-select opt in "${options[@]}"
-do
-    # If user types 1, $opt becomes "Foo"
-    if [ -n "$opt" ]; then
-        TYPE="$opt"
-        break
-    else
-        echo "Invalid selection. Try again."
-    fi
+select opt in "${options[@]}"; do
+	# If user types 1, $opt becomes "Foo"
+	if [ -n "$opt" ]; then
+		TYPE="$opt"
+		break
+	else
+		echo "Invalid selection. Try again."
+	fi
 done
 
 # Get commit message

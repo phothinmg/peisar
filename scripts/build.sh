@@ -4,18 +4,19 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$repo_root"
 
-# 1. Generate JS/TS bindings and browser entrypoints
-npx napi build --platform --config-path napi.config.json
+FLAG="$1"
+NAPI_BUILD="scripts/napi_build.sh"
+WASM_BUILD="scripts/wasm_build.sh"
 
-# 2. Lint and format generated JS files
-npx oxlint index.js browser.js peisar.wasi-browser.js
-npx oxfmt --write index.js index.d.ts browser.js peisar.wasi-browser.js
-
-# 3. Remove local host .node binary
-rm -f peisar.*.node
-
-# 4. Write gitHead
-node -e "
+if [[ "$FLAG" == "test" ]]; then
+	bash "$NAPI_BUILD" "$FLAG"
+	bash "$WASM_BUILD" "$FLAG"
+	echo "Finished build for test"
+elif [[ "$FLAG" == "pkg" ]]; then
+	bash "$NAPI_BUILD" "$FLAG"
+	bash "$WASM_BUILD" "$FLAG"
+	# Write gitHead
+	node -e "
 const fs = require('fs');
 const pkg = require('./package.json');
 try {
@@ -27,7 +28,11 @@ try {
 }
 "
 
-# 5. Format package.json
-npx oxfmt --write package.json
+	# Format package.json
+	npx oxfmt --write package.json
 
-echo "Finished Build"
+	echo "Finished build for publish"
+else
+	echo "Unknown cli flag $FLAG"
+	exit 1
+fi

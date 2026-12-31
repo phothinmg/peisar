@@ -1,8 +1,8 @@
-const { Mark } = require("./peisar-core");
-const { describe, it, after } = require("node:test");
-const assert = require("assert");
-const fs = require("fs");
-const path = require("path");
+import { Mark } from "./peisar-core/index.mjs";
+import { describe, it, after } from "node:test";
+import { deepEqual } from "assert";
+import { readFileSync } from "fs";
+import { resolve } from "path";
 
 const parseMarkdown = (input) => {
   const pei = new Mark("\n" + input, {
@@ -11,9 +11,9 @@ const parseMarkdown = (input) => {
   return pei.html;
 };
 
-const specFilePath = path.resolve(__dirname, "../specs/gfm/passed.json");
+const specFilePath = resolve(process.cwd(), "specs/gfm/passed.json");
 
-const specs = JSON.parse(fs.readFileSync(specFilePath, "utf8"));
+const specs = JSON.parse(readFileSync(specFilePath, "utf8"));
 
 // ================================================
 // 1.
@@ -33,7 +33,7 @@ describe("Basic syntax Tests", () => {
         const expected = spec.html;
         const example = spec.example;
         const actual = parseMarkdown(input);
-        assert.deepEqual(expected, actual);
+        deepEqual(expected, actual);
         console.log(`Node JS gfm spec test for ${example} passed.`);
       });
     }
@@ -63,7 +63,7 @@ describe("Simple Block Elements Tests", () => {
         const expected = spec.html;
         const example = spec.example;
         const actual = parseMarkdown(input);
-        assert.deepEqual(expected, actual);
+        deepEqual(expected, actual);
         console.log(`Node JS gfm spec test for ${example} passed.`);
       });
     }
@@ -79,17 +79,13 @@ describe("Simple Block Elements Tests", () => {
 describe("Block Containers Tests", () => {
   for (const spec of specs) {
     const section = spec.section;
-    if (
-      section == "Block quotes" ||
-      section == "List items" ||
-      section == "Lists"
-    ) {
+    if (section == "Block quotes" || section == "List items" || section == "Lists") {
       it(`Block containers test for ${spec.example}`, () => {
         const input = spec.markdown;
         const expected = spec.html;
         const example = spec.example;
         const actual = parseMarkdown(input);
-        assert.deepEqual(expected, actual);
+        deepEqual(expected, actual);
         console.log(`Node JS gfm spec test for ${example} passed.`);
       });
     }
@@ -110,7 +106,7 @@ describe("HTML blocks Tests", () => {
         const expected = spec.html;
         const example = spec.example;
         const actual = parseMarkdown(input);
-        assert.deepEqual(expected, actual);
+        deepEqual(expected, actual);
         console.log(`Node JS gfm spec test for ${example} passed.`);
       });
     }
@@ -141,7 +137,7 @@ describe("Inline parsing Tests", () => {
         const expected = spec.html;
         const example = spec.example;
         const actual = parseMarkdown(input);
-        assert.deepEqual(expected, actual);
+        deepEqual(expected, actual);
         console.log(`Node JS gfm spec test for ${example} passed.`);
       });
     }

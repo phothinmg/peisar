@@ -9,10 +9,13 @@
 
 #[cfg(feature = "npm")]
 use napi_derive::napi;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
+#[cfg(feature = "wasm")]
+use tsify::Tsify;
 
+#[cfg_attr(feature = "wasm", derive(Tsify))]
 #[cfg_attr(feature = "npm", napi(object))]
-#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub struct Attributes {
     /// HTML `id` attribute.
     #[serde(skip_serializing_if = "Option::is_none")]

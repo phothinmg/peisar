@@ -2,6 +2,7 @@
 node_modules
 npm
 /__test__/peisar-core
+/__test__/peisar-wasm
 
 *.node
 *.wasm

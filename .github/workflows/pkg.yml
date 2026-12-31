@@ -74,7 +74,7 @@ jobs:
           version: 0.15.2
 
       - name: Build & package artifacts
-        run: npx napi build --release --platform --features npm --config-path napi.config.json --target ${{ matrix.settings.target }} ${{ matrix.settings.flags }}
+        run: npx napi build --release --platform --js index.cjs --features npm --config-path napi.config.json --target ${{ matrix.settings.target }} ${{ matrix.settings.flags }}
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7
@@ -109,7 +109,7 @@ jobs:
         run: npm ci
 
       - name: Generate JS binding & types
-        run: npm run build
+        run: npm run build pkg
 
       - name: Download all artifacts
         uses: actions/download-artifact@v8

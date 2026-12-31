@@ -9,10 +9,9 @@ PACKAGE_FILE="$DES_DIR/package.json"
 
 [ -d "$DES_DIR" ] && rm -rf "$DES_DIR"
 
-
 npx napi build --platform --features npm --config-path napi.config.json --output-dir "$DES_DIR"
 
-cat << 'EOF' > "$PACKAGE_FILE"
+cat <<'EOF' >"$PACKAGE_FILE"
 {
   "name": "peisar",
   "main": "index.js",
@@ -20,4 +19,3 @@ cat << 'EOF' > "$PACKAGE_FILE"
   "type": "commonjs"
 }
 EOF
-

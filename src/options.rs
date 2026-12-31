@@ -5,11 +5,14 @@
 #[cfg(feature = "npm")]
 use napi_derive::napi;
 use serde::{Deserialize, Serialize};
+#[cfg(feature = "wasm")]
+use tsify::Tsify;
 
 /// Configuration for parsing a Markdown document and rendering its HTML.
 ///
 /// Each field is optional. For normal use, prefer [`Default::default`] and
 /// override only the settings that need to differ.
+#[cfg_attr(feature = "wasm", derive(Tsify))]
 #[cfg_attr(feature = "npm", napi(object))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MarkOptions {

@@ -1,13 +1,17 @@
 {
   "name": "peisar",
   "version": "2.5.6",
-  "gitHead": "97698551a6e39b482e86ae176f23048666439a04",
+  "gitHead": "c147f8a2eb40807969ee56da01a2e580cc590cb3",
   "description": "A practical Markdown parser engineered in Rust",
   "keywords": [
     "markdown",
     "parser"
   ],
   "license": "Apache-2.0",
+  "author": {
+    "name": "Pho Thin Maung",
+    "email": "phothinmg@disroot.org"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/phothinmg/peisar.git"
@@ -17,33 +21,52 @@
     "CHANGELOG.md",
     "SECURITY.md",
     "LICENSE",
-    "index.js",
-    "index.d.ts",
+    "index.cjs",
+    "index.mjs",
+    "index.d.cts",
+    "index.d.mts",
     "browser.js",
     "peisar.wasi-browser.js",
     "wasi-worker-browser.mjs",
-    "package.json"
+    "package.json",
+    "wasm/**/*"
   ],
-  "author": {
-    "name": "Pho Thin Maung",
-    "email": "phothinmg@disroot.org"
-  },
-  "main": "index.js",
+  "type": "module",
+  "main": "index.cjs",
   "browser": "browser.js",
-  "types": "index.d.ts",
+  "types": "index.d.cts",
+  "exports": {
+    ".": {
+      "require": {
+        "types": "./index.d.cts",
+        "default": "./index.cjs"
+      },
+      "import": {
+        "types": "./index.d.mts",
+        "default": "./index.mjs"
+      }
+    },
+    "./wasm": {
+      "import": {
+        "types": "./wasm/peisar.d.ts",
+        "default": "./wasm/peisar.js"
+      }
+    },
+    "./peisar_bg.wasm": "./wasm/peisar_bg.wasm"
+  },
   "publishConfig": {
     "access": "public"
   },
   "scripts": {
-    "build": "bash scripts/build.sh",
-    "example:build": "bash scripts/example_build.sh",
     "hooks:install": "bash scripts/install-hooks.sh",
+    "build": "bash scripts/build.sh",
+    "test": "bash scripts/test.sh",
     "commit": "bash scripts/commit.sh",
     "benchmark": "bash scripts/benchmark.sh",
     "fix:gpg": "bash scripts/gpg.sh",
-    "spec:test": "bash scripts/spec_tests.sh",
     "dev": "mdbook serve peisar-book",
-    "npm:dir": "napi create-npm-dirs --config-path napi.config.json"
+    "npm:dir": "napi create-npm-dirs --config-path napi.config.json",
+    "shfmt": "shfmt -l -w scripts"
   },
   "dependencies": {
     "@emnapi/core": "^2.0.0-beta.6",
@@ -54,6 +77,10 @@
     "emnapi": "^2.0.0-beta.6",
     "oxfmt": "^0.76.0",
     "oxlint": "^1.91.0",
-    "pkg-pr-new": "^0.0.96"
+    "pkg-pr-new": "^0.0.96",
+    "wasm-pack": "^0.15.2"
+  },
+  "allowScripts": {
+    "wasm-pack@0.15.2": true
   }
 }

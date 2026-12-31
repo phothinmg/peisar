@@ -27,7 +27,7 @@ AST visitors, and post-render HTML transforms.
 - HTML fragments by default; full-document wrappers can be added with
   `renderHtml`
 - AST visitors and parser hooks through `document.use()`
-- Native Node.js addon and Rust library surfaces
+- Native Node.js addon, WebAssembly, and Rust library surfaces
 
 ## Install
 
@@ -71,6 +71,30 @@ let mut doc = Mark::new(
 let html = doc.html();
 
 assert_eq!(html, "<h1>Hello <strong>world</strong></h1>\n");
+```
+
+### WebAssembly
+
+Build the browser-targeted WebAssembly package with:
+
+```sh
+wasm-pack build --release --target web --features wasm
+```
+
+Then use the generated package:
+
+```js
+import init, { Mark } from "./pkg/peisar.js";
+
+await init();
+const document = new Mark("# Hello **world**");
+document.use({
+  renderHtml([html]) {
+    return `<main>${html}</main>`;
+  },
+});
+console.log(document.html);
+console.log(document.ast);
 ```
 
 ## Documentation

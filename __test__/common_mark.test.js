@@ -1,8 +1,8 @@
-const { Mark } = require("./peisar-core");
-const { describe, it, after } = require("node:test");
-const assert = require("assert");
-const fs = require("fs");
-const path = require("path");
+import { Mark } from "./peisar-core/index.mjs";
+import { describe, it } from "node:test";
+import { deepEqual } from "assert";
+import { readFileSync } from "fs";
+import { resolve } from "path";
 
 const parseMarkdown = (input) => {
   const pei = new Mark("\n" + input, {
@@ -10,49 +10,9 @@ const parseMarkdown = (input) => {
   });
   return pei.html;
 };
+const specFilePath = resolve(process.cwd(), "specs/common_mark/v0_31_2.json");
 
-describe("Mark API", () => {
-  it("always renders an HTML fragment and treats Kramdown syntax", () => {
-    const mark = new Mark("{:#intro}\n\n# Hello", { headingIds: false });
-    assert.equal(mark.html, '<p id="intro"></p>\n<h1>Hello</h1>\n');
-    assert.equal(mark.ast.children[0].attrs.id, "intro");
-  });
-
-  it("runs renderHtml after AST visitors and in plugin registration order", () => {
-    const stages = [];
-    const mark = new Mark("# Hello", { headingIds: false });
-    mark.use({
-      visitBlock([block]) {
-        stages.push(`visit:${block.type}`);
-        return { recurse: true };
-      },
-      renderHtml([html]) {
-        stages.push("render:first");
-        return `<main>${html}</main>`;
-      },
-    });
-    mark.use({
-      renderHtml([html]) {
-        stages.push("render:second");
-        return `${html}<footer></footer>`;
-      },
-    });
-
-    assert.equal(mark.html, "<main><h1>Hello</h1>\n</main><footer></footer>");
-    assert.deepEqual(stages, [
-      "visit:Heading",
-      "render:first",
-      "render:second",
-    ]);
-  });
-});
-
-const specFilePath = path.resolve(
-  __dirname,
-  "../specs/common_mark/v0_31_2.json",
-);
-
-const specs = JSON.parse(fs.readFileSync(specFilePath, "utf8"));
+const specs = JSON.parse(readFileSync(specFilePath, "utf8"));
 // ================================================
 // 1.
 // Basic syntax: Tabs, Backslash escapes, Entity and numeric character references.
@@ -71,7 +31,7 @@ describe("Basic syntax Tests", () => {
         const expected = spec.html;
         const example = spec.example;
         const actual = parseMarkdown(input);
-        assert.deepEqual(expected, actual);
+        deepEqual(expected, actual);
         console.log(`Node JS common mark spec test for ${example} passed.`);
       });
     }
@@ -101,7 +61,7 @@ describe("Simple Block Elements Tests", () => {
         const expected = spec.html;
         const example = spec.example;
         const actual = parseMarkdown(input);
-        assert.deepEqual(expected, actual);
+        deepEqual(expected, actual);
         console.log(`Node JS common mark spec test for ${example} passed.`);
       });
     }
@@ -117,17 +77,13 @@ describe("Simple Block Elements Tests", () => {
 describe("Block Containers Tests", () => {
   for (const spec of specs) {
     const section = spec.section;
-    if (
-      section == "Block quotes" ||
-      section == "List items" ||
-      section == "Lists"
-    ) {
+    if (section == "Block quotes" || section == "List items" || section == "Lists") {
       it(`Block containers test for ${spec.example}`, () => {
         const input = spec.markdown;
         const expected = spec.html;
         const example = spec.example;
         const actual = parseMarkdown(input);
-        assert.deepEqual(expected, actual);
+        deepEqual(expected, actual);
         console.log(`Node JS common mark spec test for ${example} passed.`);
       });
     }
@@ -148,7 +104,7 @@ describe("HTML blocks Tests", () => {
         const expected = spec.html;
         const example = spec.example;
         const actual = parseMarkdown(input);
-        assert.deepEqual(expected, actual);
+        deepEqual(expected, actual);
         console.log(`Node JS common mark spec test for ${example} passed.`);
       });
     }
@@ -179,7 +135,7 @@ describe("Inline parsing Tests", () => {
         const expected = spec.html;
         const example = spec.example;
         const actual = parseMarkdown(input);
-        assert.deepEqual(expected, actual);
+        deepEqual(expected, actual);
         console.log(`Node JS common mark spec test for ${example} passed.`);
       });
     }

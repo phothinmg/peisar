@@ -9,6 +9,9 @@ use crate::ast::{Block, Inline, MarkDocument, Table, attrs::Attributes, span::Sp
 use napi::bindgen_prelude::{Env, Function, FunctionRef};
 #[cfg(feature = "npm")]
 use napi_derive::napi;
+use serde::{Deserialize, Serialize};
+#[cfg(feature = "wasm")]
+use tsify::Tsify;
 
 /// Unified plugin factory for the AST engine.
 ///
@@ -59,7 +62,9 @@ pub trait PluginFactory {
 
 /// Context passed to block parser hooks.
 #[cfg_attr(feature = "npm", napi(object))]
-#[derive(Debug, Clone)]
+#[cfg_attr(feature = "wasm", derive(Tsify))]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct BlockParserContext {
     /// The current (unmodified) source line.
     pub line: String,
@@ -73,7 +78,8 @@ pub struct BlockParserContext {
 ///
 /// On the JavaScript side the fields are exposed as `rest` and `index`.
 #[cfg_attr(feature = "npm", napi(object))]
-#[derive(Debug, Clone)]
+#[cfg_attr(feature = "wasm", derive(Tsify))]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct InlineParserContext {
     /// Remaining inline text starting at the current character position.
     pub rest: String,
@@ -533,7 +539,9 @@ pub(crate) fn finalize_hook_inline(node: Inline, pos: Span) -> Inline {
 }
 // ================== Main Controls ================================//
 #[cfg_attr(feature = "npm", napi(object))]
-#[derive(Debug, Default, Clone)]
+#[cfg_attr(feature = "wasm", derive(Tsify))]
+#[derive(Debug, Default, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 /// Visitor edits expressed with optional values, suitable for callback
 /// adapters that need to distinguish an omitted choice from an explicit one.
 pub struct VisitorControl {
@@ -561,7 +569,9 @@ impl From<VisitorControl> for VisitControl {
     }
 }
 #[cfg_attr(feature = "npm", napi(object))]
-#[derive(Debug, Default, Clone)]
+#[cfg_attr(feature = "wasm", derive(Tsify))]
+#[derive(Debug, Default, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 /// Inline-node counterpart to [`VisitorControl`].
 pub struct InlineVisitorControl {
     /// Nodes to insert before the current node.
@@ -589,7 +599,8 @@ impl From<InlineVisitorControl> for InlineVisitControl {
 }
 /// Result returned by a block parser callback.
 #[cfg_attr(feature = "npm", napi(object))]
-#[derive(Debug, Default, Clone)]
+#[cfg_attr(feature = "wasm", derive(Tsify))]
+#[derive(Debug, Default, Clone, Serialize, Deserialize)]
 pub struct BlockParseResult {
     /// The parsed block node.
     pub block: Option<Block>,
@@ -598,7 +609,8 @@ pub struct BlockParseResult {
 }
 /// Result returned by an inline parser callback.
 #[cfg_attr(feature = "npm", napi(object))]
-#[derive(Debug, Default, Clone)]
+#[cfg_attr(feature = "wasm", derive(Tsify))]
+#[derive(Debug, Default, Clone, Serialize, Deserialize)]
 pub struct InlineParseResult {
     /// The parsed inline node.
     pub inline: Option<Inline>,
@@ -608,19 +620,30 @@ pub struct InlineParseResult {
 // ======================= Call Back Functions =====================//
 //  == Feature not(npm) rust surface
 
-#[cfg(not(feature = "npm"))]
+#[cfg(all(not(feature = "npm"), not(feature = "wasm")))]
 pub type BlockCallback = Box<dyn Fn(Block) -> Option<VisitorControl> + Send + 'static>;
-#[cfg(not(feature = "npm"))]
+#[cfg(all(not(feature = "npm"), feature = "wasm"))]
+pub type BlockCallback = Box<dyn Fn(Block) -> Option<VisitorControl> + 'static>;
+#[cfg(all(not(feature = "npm"), not(feature = "wasm")))]
 pub type InlineCallback = Box<dyn Fn(Inline) -> Option<InlineVisitorControl> + Send + 'static>;
-#[cfg(not(feature = "npm"))]
+#[cfg(all(not(feature = "npm"), feature = "wasm"))]
+pub type InlineCallback = Box<dyn Fn(Inline) -> Option<InlineVisitorControl> + 'static>;
+#[cfg(all(not(feature = "npm"), not(feature = "wasm")))]
 pub type BlockParseCallback =
     Box<dyn Fn(BlockParserContext) -> Option<BlockParseResult> + Send + 'static>;
-#[cfg(not(feature = "npm"))]
+#[cfg(all(not(feature = "npm"), feature = "wasm"))]
+pub type BlockParseCallback = Box<dyn Fn(BlockParserContext) -> Option<BlockParseResult> + 'static>;
+#[cfg(all(not(feature = "npm"), not(feature = "wasm")))]
 pub type InlineParseCallback =
     Box<dyn Fn(InlineParserContext) -> Option<InlineParseResult> + Send + 'static>;
+#[cfg(all(not(feature = "npm"), feature = "wasm"))]
+pub type InlineParseCallback =
+    Box<dyn Fn(InlineParserContext) -> Option<InlineParseResult> + 'static>;
 
-#[cfg(not(feature = "npm"))]
+#[cfg(all(not(feature = "npm"), not(feature = "wasm")))]
 pub type RenderHtmlCallback = Box<dyn Fn(String) -> Option<String> + Send + 'static>;
+#[cfg(all(not(feature = "npm"), feature = "wasm"))]
+pub type RenderHtmlCallback = Box<dyn Fn(String) -> Option<String> + 'static>;
 
 // == Feature npm node js surface
 
