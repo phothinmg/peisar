@@ -9,6 +9,7 @@ authors:
 title: "Peisar: A Rust Markdown Parser for CommonMark and GFM"
 type: software
 version: 2.5.6
+doi: 10.5281/zenodo.25848505
 date-released: 2026-09-12
 url: "https://github.com/phothinmg/peisar"
 license: Apache-2.0

@@ -7,7 +7,7 @@
 </div>
 
 
-![NPM Version](https://img.shields.io/npm/v/peisar?logo=npm&logoColor=%23CB3837)  [![CodeQL](https://github.com/phothinmg/peisar/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/phothinmg/peisar/actions/workflows/github-code-scanning/codeql) 
+[![DOI](https://zenodo.org/badge/github/1366701274.svg)](https://doi.org/10.5281/zenodo.25848504) ![NPM Version](https://img.shields.io/npm/v/peisar?logo=npm&logoColor=%23CB3837)  [![CodeQL](https://github.com/phothinmg/peisar/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/phothinmg/peisar/actions/workflows/github-code-scanning/codeql) 
 [![Continuous Releases](https://github.com/phothinmg/peisar/actions/workflows/pkg.yml/badge.svg)](https://github.com/phothinmg/peisar/actions/workflows/pkg.yml) [![Markdown Spec Tests](https://github.com/phothinmg/peisar/actions/workflows/spec.yml/badge.svg)](https://github.com/phothinmg/peisar/actions/workflows/spec.yml)  [![pkg.pr.new](https://pkg.pr.new/badge/phothinmg/peisa)](https://pkg.pr.new/~/phothinmg/peisar)
 
 <!-- ![NPM Downloads](https://img.shields.io/npm/dm/peisar?logo=npm&logoColor=%23CB3837) -->
