@@ -2,6 +2,7 @@
 
 To import Markdown files as React components, use the
 [`vite-plugin-peisar`](https://github.com/phothinmg/vite-plugin-peisar) plugin.
+The plugin is available on [npm](https://www.npmjs.com/package/vite-plugin-peisar).
 
 ## Import Markdown with vite-plugin-peisar
 
@@ -59,5 +60,6 @@ See the
 for supported extensions and plugin options.
 
 This integration uses the native Node.js package during Vite's server-side
-build. Peisar does not currently publish a WASI/WebAssembly package for
-browser-side parsing.
+build. The browser-targeted WebAssembly API is available separately through
+the `peisar/wasm` package entry point; the Vite plugin does not configure or
+initialize it.

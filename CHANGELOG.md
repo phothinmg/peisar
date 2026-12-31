@@ -5,12 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.0] - Unreleased
+
+### Added
+
+- Added browser-targeted WebAssembly support, built with the optional `wasm`
+  feature and `wasm-pack`.
+
 ## [3.0.0] - Unreleased
 
 ### Notes
 
 - LTS release.
-
 
 ### Breaking changes
 
@@ -343,6 +349,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Rust `rlib` crate and Node.js integration test suite
 
 [2.0.1]: https://github.com/phothinmg/peisar/compare/2.0.0...2.0.1
+[2.7.0]: https://github.com/phothinmg/peisar/compare/2.5.6...2.7.0
 [2.2.0]: https://github.com/phothinmg/peisar/compare/2.1.13...2.2.0
 [2.0.0]: https://github.com/phothinmg/peisar/compare/1.2.3...2.0.0
 [1.2.0]: https://github.com/phothinmg/peisar/compare/1.1.0...1.2.0

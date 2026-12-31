@@ -1,6 +1,6 @@
 ---
 name: peisar-parse-markdown
-description: Parse Markdown and render HTML with Peisar's Node.js API or Rust implementation. Use for HTML fragments, AST access, parser options, and plugin hooks.
+description: Parse Markdown and render HTML with Peisar's Node.js, Rust, or WebAssembly API. Use for HTML fragments, AST access, parser options, and plugin hooks.
 ---
 
 # Parse Markdown with Peisar
@@ -48,3 +48,21 @@ rendering APIs; `peisar::plugin` contains parser and visitor hooks.
 
 See the [Node.js API reference](../../peisar-book/src/docs/nodejs/apis.md)
 and [Rust API reference](../../peisar-book/src/docs/rust/apis.md) for details.
+
+## WebAssembly
+
+The npm package exposes the browser-targeted WebAssembly API through
+`peisar/wasm`. Initialize it before creating a `Mark` instance:
+
+```js
+import init, { Mark } from "peisar/wasm";
+
+await init();
+const document = new Mark("# Hello **world**");
+console.log(document.html);
+```
+
+The WebAssembly entry point is separate from the native Node.js API. To build
+it from source, use `wasm-pack build --release --target web --features wasm`.
+For Vite Markdown imports as React components, see the
+[`vite-plugin-peisar` guide](../../peisar-book/src/docs/nodejs/vite.md).

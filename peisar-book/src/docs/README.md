@@ -40,6 +40,7 @@ types:
 
 ## Releases
 
+- [Release notes — 2.7.0](./release-notes/2.7.0.md)
 - [Release notes — 2.2.1](./release-notes/2.2.1.md)
 - [Release notes — 2.2.0](./release-notes/2.2.0.md)
 - [Release notes](./release-notes/2.0.1.md)

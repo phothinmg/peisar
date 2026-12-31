@@ -36,4 +36,6 @@ The npm package ships precompiled native N-API binaries for:
 - **macOS**: x64, arm64 (Apple Silicon)
 - **Windows**: x64, arm64
 
-There is no WASI/WebAssembly package in the current Node.js release.
+The npm package also exposes its browser-targeted WebAssembly API through
+`peisar/wasm`. See the [WebAssembly instructions](https://github.com/phothinmg/peisar#webassembly)
+for usage and source-build details.

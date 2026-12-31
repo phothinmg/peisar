@@ -1,14 +1,15 @@
 ---
 name: peisar-development
-description: Build, test, and modify Peisar's Rust Markdown parser, HTML renderer, plugin hooks, and Node.js N-API bindings.
+description: Build, test, and modify Peisar's Rust Markdown parser, HTML renderer, plugin hooks, Node.js N-API bindings, and WebAssembly target.
 ---
 
 # Peisar Development
 
 Peisar is a CommonMark/GFM parser and HTML renderer implemented in Rust and
-exposed to Node.js through N-API. Its public extension stages are parser
-hooks, AST visitors, and post-render HTML hooks. Frontmatter extraction and
-Kramdown attributes are not part of the current API.
+exposed to Node.js through N-API and to browsers through WebAssembly. Its
+public extension stages are parser hooks, AST visitors, and post-render HTML
+hooks. Frontmatter extraction and Kramdown attributes are not part of the
+current API.
 
 ## Layout
 
@@ -29,14 +30,19 @@ not hand-edit them.
 
 ```sh
 npm install
-npm run spec:test
-npm run build
+npm run test -- spec
+npm run test -- api
 cargo test
 ```
 
-`npm run spec:test` runs the CommonMark/GFM specification tests.
-`npm run build` builds the Node.js addon and package loaders.
-`cargo test` runs Rust unit and integration tests.
+The `spec` test target builds the Node.js and WebAssembly packages, then runs
+CommonMark/GFM tests across Rust, Node.js, and WebAssembly. The `api` target
+tests the Rust, Node.js, and WebAssembly APIs. `cargo test` runs Rust unit and
+integration tests. To build the browser-targeted package directly, use:
+
+```sh
+wasm-pack build --release --target web --features wasm
+```
 
 ## Change guidelines
 

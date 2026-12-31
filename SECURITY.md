@@ -6,9 +6,8 @@ Only the latest release series receives security fixes.
 
 | Version         | Supported |
 | --------------- | --------- |
-| 2.1.x (latest)  | ✅ Yes    |
-| 1.2.x           | ❌ No     |
-| 1.1.x and older | ❌ No     |
+| 2.7.x (latest)  | ✅ Yes    |
+| 2.6.x and older | ❌ No     |
 
 ## Trust model
 
