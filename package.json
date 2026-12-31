@@ -77,8 +77,7 @@
     "emnapi": "^2.0.0-beta.6",
     "oxfmt": "^0.76.0",
     "oxlint": "^1.91.0",
-    "pkg-pr-new": "^0.0.96",
-    "wasm-pack": "^0.15.2"
+    "pkg-pr-new": "^0.0.96"
   },
   "allowScripts": {
     "wasm-pack@0.15.2": true
