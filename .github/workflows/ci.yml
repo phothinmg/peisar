@@ -108,15 +108,23 @@ jobs:
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Install wasm-pack
+        uses: jetli/wasm-pack-action@v0.4.0
 
       - name: Install dependencies
         run: npm ci
-      # 2. Generate JS binding (index.js) and type declarations (index.d.ts)
-      #    for the root package — these are needed at publish time but are
       #    not uploaded as build artifacts (only *.node files are).
       - name: Generate JS binding & types
         run: npm run build pkg
-      # 3. Download compiled artifacts from the build matrix
+      # Download compiled artifacts from the build matrix
       - name: Download all artifacts
         uses: actions/download-artifact@v8
         with:
