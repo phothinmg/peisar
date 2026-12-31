@@ -74,7 +74,7 @@ jobs:
           version: 0.15.2
 
       - name: Build & package artifacts
-        run: npx napi build --release --platform --config-path napi.config.json --target ${{ matrix.settings.target }} ${{ matrix.settings.flags }}
+        run: npx napi build --release --platform --features npm --config-path napi.config.json --target ${{ matrix.settings.target }} ${{ matrix.settings.flags }}
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7

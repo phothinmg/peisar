@@ -76,7 +76,7 @@ jobs:
           version: 0.15.2
 
       - name: Build & package artifacts
-        run: npx napi build --release --platform --config-path napi.config.json --target ${{ matrix.settings.target }} ${{ matrix.settings.flags }}
+        run: npx napi build --release --platform --features npm --config-path napi.config.json --target ${{ matrix.settings.target }} ${{ matrix.settings.flags }}
 
 
       # Upload artifact step in build job to include the generated WASM JavaScript files
