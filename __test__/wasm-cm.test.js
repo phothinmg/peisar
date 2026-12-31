@@ -5,8 +5,8 @@ import { readFileSync } from "fs";
 import { resolve } from "path";
 
 const WASM_PATH = resolve(process.cwd(), "__test__/peisar-wasm/peisar_bg.wasm");
-const BUFF = readFileSync(WASM_PATH, "base64");
-initSync(Uint8Array.fromBase64(BUFF).buffer);
+const BUFF = readFileSync(WASM_PATH);
+initSync(BUFF);
 
 const parseMarkdown = (input) => {
   const pei = new Mark("\n" + input, {
@@ -82,7 +82,11 @@ describe("Simple Block Elements Tests", () => {
 describe("Block Containers Tests", () => {
   for (const spec of specs) {
     const section = spec.section;
-    if (section == "Block quotes" || section == "List items" || section == "Lists") {
+    if (
+      section == "Block quotes" ||
+      section == "List items" ||
+      section == "Lists"
+    ) {
       it(`Block containers test for ${spec.example}`, () => {
         const input = spec.markdown;
         const expected = spec.html;

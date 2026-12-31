@@ -5,8 +5,8 @@ import { readFileSync } from "fs";
 import { resolve } from "path";
 
 const WASM_PATH = resolve(process.cwd(), "__test__/peisar-wasm/peisar_bg.wasm");
-const BUFF = readFileSync(WASM_PATH, "base64");
-initSync(Uint8Array.fromBase64(BUFF).buffer);
+const BUFF = readFileSync(WASM_PATH);
+initSync(BUFF);
 
 describe("WASM plugin API", () => {
   it("runs AST visitors and HTML hooks in registration order", () => {
@@ -56,6 +56,9 @@ describe("WASM plugin API", () => {
       },
     });
 
-    deepEqual(mark.html, "<p>custom block</p>\n<p>Text <code>wasm</code></p>\n");
+    deepEqual(
+      mark.html,
+      "<p>custom block</p>\n<p>Text <code>wasm</code></p>\n",
+    );
   });
 });

@@ -24,7 +24,7 @@ if [[ "$FLAG" == "test" ]]; then
 	# Remove old test dir if it exists
 	[ -d "$TEST_DES_DIR" ] && rm -rf "$TEST_DES_DIR"
 	# wasm build
-	npx wasm-pack build --out-dir $TEST_DES_DIR --release --target web --features wasm
+	wasm-pack build --out-dir $TEST_DES_DIR --release --target web --features wasm
 	# Remove package.json .gitignore LICENSE README.md
 	[ -f "$TEST_PACKAGE_JSON_FILE" ] && rm "$TEST_PACKAGE_JSON_FILE"
 	[ -f "$TEST_GIT_IGNORE_FILE" ] && rm "$TEST_GIT_IGNORE_FILE"
@@ -42,7 +42,7 @@ EOF
 	echo "Finished wasm build for test"
 elif [[ "$FLAG" == "pkg" ]]; then
 	# wasm build
-	npx wasm-pack build --out-dir $PKG_DES_DIR --release --target web --features wasm
+	wasm-pack build --out-dir $PKG_DES_DIR --release --target web --features wasm
 	# Remove package.json .gitignore LICENSE README.md
 	[ -f "$PKG_PACKAGE_JSON_FILE" ] && rm "$PKG_PACKAGE_JSON_FILE"
 	[ -f "$PKG_GIT_IGNORE_FILE" ] && rm "$PKG_GIT_IGNORE_FILE"
